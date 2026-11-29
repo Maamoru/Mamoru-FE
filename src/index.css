@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --color-mamoru-blue: #7bb4df;
+  --color-mamoru-sky: #00bbf9;
+  --color-mamoru-yellow: #ffca3a;
+  --color-mamoru-coral: #ff595e;
+  --color-mamoru-purple: #9b5de5;
+  --color-mamoru-teal: #2ec4b6;
+  --color-mamoru-grass: #5bc604;
+  --color-mamoru-ink: #1e293b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-mamoru-ink);
+    background-color: #ffffff;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
