@@ -1,6 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { Mail, MapPin, MessageCircle } from "lucide-react";
 import { useMutationSubmitContact } from "@/api";
+import {
+  contactEmailMascot,
+  contactHeroMascot,
+  contactLocationMascot,
+  contactSupportMascot,
+} from "@/assets";
 import { ErrorMessage } from "@/components/common";
 import { PublicFooter, PublicNavbar } from "@/components/layout";
 import { getApiErrorMessage } from "@/lib";
@@ -39,6 +44,13 @@ export default function ContactPage() {
       <main className="flex-1 px-6 py-14 sm:py-20">
         <div className="mx-auto grid max-w-5xl grid-cols-1 gap-10 md:grid-cols-12">
           <div className="space-y-6 md:col-span-5">
+            <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-[32px] border border-sky-100 bg-white p-2 shadow-xs">
+              <img
+                src={contactHeroMascot}
+                alt="Jerapah dan Dino Mamoru mengirim surat"
+                className="h-full w-full object-contain"
+              />
+            </div>
             <h1 className="font-display text-4xl font-bold leading-tight text-mamoru-blue">
               Ada Pertanyaan atau Masukan?
             </h1>
@@ -48,9 +60,13 @@ export default function ContactPage() {
             </p>
 
             <div className="space-y-3 pt-2">
-              <div className="flex items-center gap-3.5 rounded-2xl bg-[#F0F7FF] p-4">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-mamoru-sky shadow-xs">
-                  <Mail className="h-5 w-5" />
+              <div className="flex items-center gap-3.5 rounded-2xl bg-[#F0F7FF] p-3.5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-xs">
+                  <img
+                    src={contactEmailMascot}
+                    alt="Icon Email Dino Mamoru"
+                    className="h-full w-full object-contain"
+                  />
                 </span>
                 <div>
                   <p className="text-xs font-bold text-slate-400">Email</p>
@@ -60,9 +76,13 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3.5 rounded-2xl bg-[#F0F7FF] p-4">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-mamoru-teal shadow-xs">
-                  <MessageCircle className="h-5 w-5" />
+              <div className="flex items-center gap-3.5 rounded-2xl bg-[#F0F7FF] p-3.5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-xs">
+                  <img
+                    src={contactSupportMascot}
+                    alt="Icon Dukungan Koala Mamoru"
+                    className="h-full w-full object-contain"
+                  />
                 </span>
                 <div>
                   <p className="text-xs font-bold text-slate-400">
@@ -74,9 +94,13 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3.5 rounded-2xl bg-[#F0F7FF] p-4">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-mamoru-purple shadow-xs">
-                  <MapPin className="h-5 w-5" />
+              <div className="flex items-center gap-3.5 rounded-2xl bg-[#F0F7FF] p-3.5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-xs">
+                  <img
+                    src={contactLocationMascot}
+                    alt="Icon Lokasi Jerapah Mamoru"
+                    className="h-full w-full object-contain"
+                  />
                 </span>
                 <div>
                   <p className="text-xs font-bold text-slate-400">Lokasi</p>

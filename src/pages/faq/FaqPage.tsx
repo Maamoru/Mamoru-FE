@@ -42,10 +42,10 @@ export default function FaqPage() {
       <main className="flex-1 px-6 py-14 sm:py-20">
         <div className="mx-auto max-w-3xl">
           <div className="text-center">
-            <div className="mx-auto flex h-32 w-32 items-center justify-center overflow-hidden rounded-3xl bg-white p-2 shadow-xs">
+            <div className="mx-auto flex h-36 w-36 items-center justify-center overflow-hidden rounded-[32px] border border-sky-100 bg-white p-2 shadow-xs">
               <img
                 src={faqHelper}
-                alt="Bantuan pertanyaan Mamoru"
+                alt="Koala Mamoru siap membantu pertanyaan"
                 className="h-full w-full object-contain"
               />
             </div>

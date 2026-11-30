@@ -4,6 +4,7 @@ import {
   aboutActivePlay,
   aboutModularIot,
   aboutParentInsight,
+  aboutVisionMascot,
 } from "@/assets";
 import { PublicFooter, PublicNavbar } from "@/components/layout";
 
@@ -48,6 +49,13 @@ export default function AboutPage() {
               transition={{ duration: 0.45 }}
               className="space-y-4"
             >
+              <div className="mx-auto flex h-40 w-40 items-center justify-center overflow-hidden rounded-[32px] border border-sky-100 bg-white p-2 shadow-xs">
+                <img
+                  src={aboutVisionMascot}
+                  alt="Trio maskot Mamoru menatap bintang visi"
+                  className="h-full w-full object-contain"
+                />
+              </div>
               <h1 className="font-display text-4xl font-bold leading-tight text-mamoru-blue sm:text-5xl">
                 Visi &amp; Misi Kami untuk Tumbuh Kembang Anak Usia Dini
               </h1>
