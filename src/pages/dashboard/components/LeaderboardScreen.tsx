@@ -1,4 +1,4 @@
-import { Crown, Trophy } from "lucide-react";
+import { Crown } from "lucide-react";
 import type { LeaderboardPeriod, LeaderboardRow } from "@/types";
 import { MascotAvatar } from "./MascotAvatar";
 
@@ -49,10 +49,6 @@ export function LeaderboardScreen({
     <div className="space-y-7 pt-6">
       <div className="flex flex-col justify-between gap-4 rounded-[28px] bg-gradient-to-r from-mamoru-purple via-[#8338EC] to-mamoru-sky p-6 text-white sm:flex-row sm:items-center sm:p-7">
         <div>
-          <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold">
-            <Trophy className="h-3.5 w-3.5" />
-            Papan Apresiasi Bintang
-          </span>
           <h2 className="font-display text-2xl font-bold sm:text-3xl">
             Leaderboard Anak Mamoru
           </h2>
