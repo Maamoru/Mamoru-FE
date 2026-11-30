@@ -1,4 +1,5 @@
 import mascotWarning from "./images/games/teaji/mascot-warning.png";
+import teajiBobaPile from "./images/games/teaji/teaji-boba-pile.png";
 import teajiCafeBg from "./images/games/teaji/teaji-cafe-bg.jpg";
 import teajiDispenser from "./images/games/teaji/teaji-dispenser.png";
 import teajiDrinkBlue from "./images/games/teaji/drink-blue.png";
@@ -25,6 +26,7 @@ import teajiKoalaWatching from "./images/games/teaji/koala-watching.png";
 
 export {
   mascotWarning,
+  teajiBobaPile,
   teajiCafeBg,
   teajiDinoAngry,
   teajiDinoHappy,

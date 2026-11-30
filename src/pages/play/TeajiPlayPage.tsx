@@ -16,6 +16,7 @@ import {
   useQueryGetSettings,
 } from "@/api";
 import {
+  teajiBobaPile,
   teajiCafeBg,
   teajiDinoAngry,
   teajiDinoHappy,
@@ -1133,42 +1134,27 @@ export default function TeajiPlayPage() {
                               className={`absolute inset-x-0 bottom-0 bg-gradient-to-t transition-all duration-75 ${activeFlavor.liquidClass}`}
                               style={{ height: `${fillPct}%` }}
                             >
-                              {fillPct >= 6 && (
-                                <div className="relative z-10 h-3.5 w-full bg-gradient-to-b from-[#FFFDF7] via-[#FEF3C7]/90 to-transparent" />
+                              {fillPct >= 8 && (
+                                <div className="pointer-events-none relative z-10 -mt-1.5 flex w-full items-center justify-around">
+                                  <span className="h-4 w-10 rounded-full bg-[#FFFDF7]/95 blur-[0.5px]" />
+                                  <span className="h-5 w-12 rounded-full bg-[#FFFDF7]/95 blur-[0.5px]" />
+                                  <span className="h-4 w-10 rounded-full bg-[#FFFDF7]/95 blur-[0.5px]" />
+                                </div>
+                              )}
+                              {fillPct >= 24 && (
+                                <div className="pointer-events-none absolute inset-x-6 top-4 flex justify-between opacity-45">
+                                  <span className="h-5 w-5 rotate-12 rounded-md border border-white/70 bg-white/35" />
+                                  <span className="mt-2 h-4 w-4 -rotate-12 rounded-md border border-white/70 bg-white/30" />
+                                </div>
                               )}
                             </div>
 
-                            <div className="pointer-events-none absolute inset-x-0 bottom-1 z-[15] h-10">
-                              {[
-                                { left: "16%", bottom: "2px", size: 12 },
-                                { left: "26%", bottom: "1px", size: 13 },
-                                { left: "37%", bottom: "3px", size: 12 },
-                                { left: "48%", bottom: "1px", size: 13 },
-                                { left: "59%", bottom: "2px", size: 12 },
-                                { left: "70%", bottom: "1px", size: 13 },
-                                { left: "79%", bottom: "3px", size: 11 },
-                                { left: "22%", bottom: "11px", size: 11 },
-                                { left: "34%", bottom: "12px", size: 12 },
-                                { left: "46%", bottom: "10px", size: 11 },
-                                { left: "58%", bottom: "12px", size: 12 },
-                                { left: "69%", bottom: "10px", size: 11 },
-                                { left: "40%", bottom: "20px", size: 10 },
-                                { left: "54%", bottom: "19px", size: 11 },
-                              ].map((pearl, idx) => (
-                                <span
-                                  key={idx}
-                                  style={{
-                                    left: pearl.left,
-                                    bottom: pearl.bottom,
-                                    width: `${pearl.size}px`,
-                                    height: `${pearl.size}px`,
-                                  }}
-                                  className="absolute -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_32%_30%,#6B3A22_0%,#2C140A_58%,#160904_100%)] shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
-                                >
-                                  <span className="absolute left-[24%] top-[20%] h-[3px] w-[3px] rounded-full bg-amber-100/75" />
-                                </span>
-                              ))}
-                            </div>
+                            <img
+                              src={teajiBobaPile}
+                              alt=""
+                              aria-hidden="true"
+                              className="pointer-events-none absolute -bottom-1 left-1/2 z-[15] w-[84%] -translate-x-1/2 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]"
+                            />
 
                             <div className="pointer-events-none absolute inset-y-3 left-3.5 z-30 w-2.5 -rotate-[2.5deg] rounded-full bg-gradient-to-b from-white/55 via-white/25 to-transparent" />
                             <div className="pointer-events-none absolute inset-y-6 right-4 z-30 w-1.5 rotate-[2.5deg] rounded-full bg-white/20" />
