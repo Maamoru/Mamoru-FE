@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, RotateCcw, Star } from "lucide-react";
+import { RotateCcw, Star } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutationRecordGameSession, useQueryGetChildren } from "@/api";
 import { angryGif, chewingGif, happyGif, waitingGif } from "@/assets";
@@ -7,7 +7,7 @@ import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
 import type { MascotType } from "@/types";
 import { FOOD_BUTTONS, MASCOT_LABEL_MAP } from "../dashboard/config";
-import { GameTutorial } from "./components";
+import { GameSessionControls, GameTutorial } from "./components";
 
 type FoodId = (typeof FOOD_BUTTONS)[number]["id"];
 
@@ -63,6 +63,7 @@ export default function FeedMascotPlayPage() {
     "waiting",
   );
   const [isAutoDemo, setIsAutoDemo] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
 
   const startedAtRef = useRef(Date.now());
@@ -122,7 +123,7 @@ export default function FeedMascotPlayPage() {
   }
 
   useEffect(() => {
-    if (!hasStarted || isFinished) return;
+    if (!hasStarted || isFinished || isPaused) return;
     const timer = window.setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -133,14 +134,15 @@ export default function FeedMascotPlayPage() {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [hasStarted, isFinished]);
+  }, [hasStarted, isFinished, isPaused]);
 
   useEffect(() => {
-    if (hasStarted && timeLeft === 0 && !isFinished) {
+    if (hasStarted && !isPaused && timeLeft === 0 && !isFinished) {
       finishGame(score, correctCount, attemptCount);
     }
   }, [
     hasStarted,
+    isPaused,
     timeLeft,
     isFinished,
     score,
@@ -151,7 +153,7 @@ export default function FeedMascotPlayPage() {
 
   const handleSelectFood = useCallback(
     (foodId: FoodId) => {
-      if (!hasStarted || isFinished) return;
+      if (!hasStarted || isFinished || isPaused) return;
 
       const nextAttempts = attemptCount + 1;
       setAttemptCount(nextAttempts);
@@ -195,6 +197,7 @@ export default function FeedMascotPlayPage() {
     [
       hasStarted,
       isFinished,
+      isPaused,
       attemptCount,
       currentRequest,
       score,
@@ -210,7 +213,7 @@ export default function FeedMascotPlayPage() {
       button: "RED" | "BLUE" | "YELLOW" | "GREEN";
       action: "PRESS" | "RELEASE";
     }) => {
-      if (!hasStarted || isFinished || event.action !== "PRESS") return;
+      if (!hasStarted || isFinished || isPaused || event.action !== "PRESS") return;
       setIsAutoDemo(false);
       const matched = FOOD_BUTTONS.find(
         (btn) => btn.buttonCode === event.button,
@@ -219,22 +222,34 @@ export default function FeedMascotPlayPage() {
         handleSelectFood(matched.id);
       }
     },
-    [hasStarted, handleSelectFood, isFinished],
+    [hasStarted, handleSelectFood, isFinished, isPaused],
   );
 
   useEffect(() => {
-    if (!hasStarted || !isAutoDemo || isFinished || mood !== "waiting") return;
+    if (!hasStarted || !isAutoDemo || isFinished || isPaused || mood !== "waiting")
+      return;
     const autoTimer = window.setTimeout(() => {
       handleSelectFood(currentRequest.food);
     }, 1150);
     return () => window.clearTimeout(autoTimer);
-  }, [hasStarted, isAutoDemo, isFinished, mood, currentRequest, handleSelectFood]);
+  }, [
+    hasStarted,
+    isAutoDemo,
+    isFinished,
+    isPaused,
+    mood,
+    currentRequest,
+    handleSelectFood,
+  ]);
 
-  useHardwareButtonEvents(hasStarted && !isFinished, handleHardwareEvent);
+  useHardwareButtonEvents(
+    hasStarted && !isFinished && !isPaused,
+    handleHardwareEvent,
+  );
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (!hasStarted || isFinished) return;
+      if (!hasStarted || isFinished || isPaused) return;
       const matched = FOOD_BUTTONS.find((btn) => btn.keyHint === event.key);
       if (matched) {
         setIsAutoDemo(false);
@@ -243,7 +258,7 @@ export default function FeedMascotPlayPage() {
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [hasStarted, handleSelectFood, isFinished]);
+  }, [hasStarted, handleSelectFood, isFinished, isPaused]);
 
   if (isLoading) {
     return <LoadingSpinner />;
@@ -264,23 +279,28 @@ export default function FeedMascotPlayPage() {
     <div className="relative flex h-[100dvh] w-screen flex-col overflow-hidden bg-gradient-to-b from-[#8CE0FF] via-[#D6F5FF] to-[#E9FCD8] select-none">
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%] rounded-t-[48%] bg-[#5BC604]" />
 
-      <div className="relative z-30 flex items-start justify-between px-4 pt-4 sm:px-8 sm:pt-5">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/dashboard"
-            aria-label="Kembali ke Dashboard"
-            className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-white/80 bg-white/90 text-mamoru-ink shadow-sm transition hover:bg-white"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
-          <div className="rounded-2xl border-4 border-white bg-mamoru-coral px-4 py-1.5 text-center text-white shadow-md">
-            <span className="block text-[10px] font-bold uppercase tracking-widest text-white/85">
-              Waktu
-            </span>
-            <span className="font-display text-2xl font-bold leading-none">
-              {timeLeft}s
-            </span>
-          </div>
+      <GameSessionControls
+        variant="light"
+        isActiveSession={hasStarted && !isFinished}
+        canPause={hasStarted && !isFinished}
+        isPaused={isPaused}
+        onPauseChange={setIsPaused}
+        onRestart={handleRestart}
+        onConfirmExit={() => navigate("/dashboard")}
+        childName={child?.name}
+        gameTitle="Feed 3 Mascot"
+        scoreLabel={`${score} / 60`}
+        timeLeft={timeLeft}
+      />
+
+      <div className="relative z-30 flex items-start justify-end gap-3 px-4 pt-4 sm:px-8 sm:pt-5">
+        <div className="rounded-2xl border-4 border-white bg-mamoru-coral px-4 py-1.5 text-center text-white shadow-md">
+          <span className="block text-[10px] font-bold uppercase tracking-widest text-white/85">
+            Waktu
+          </span>
+          <span className="font-display text-2xl font-bold leading-none">
+            {timeLeft}s
+          </span>
         </div>
 
         <div className="rounded-2xl border-4 border-white bg-mamoru-yellow px-4 py-1.5 text-mamoru-ink shadow-md">

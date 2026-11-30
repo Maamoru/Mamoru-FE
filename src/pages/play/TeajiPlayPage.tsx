@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeft,
   Check,
   ChevronRight,
   Play,
@@ -11,16 +10,31 @@ import {
   VolumeX,
   Wifi,
 } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   useMutationRecordGameSession,
   useQueryGetChildren,
   useQueryGetSettings,
 } from "@/api";
-import { dino, giraffe, koalaJump } from "@/assets";
+import {
+  teajiCafeBg,
+  teajiDinoHappy,
+  teajiDinoIdle,
+  teajiDinoSad,
+  teajiDinoWatching,
+  teajiGiraffeHappy,
+  teajiGiraffeIdle,
+  teajiGiraffeSad,
+  teajiGiraffeWatching,
+  teajiKoalaHappy,
+  teajiKoalaIdle,
+  teajiKoalaSad,
+  teajiKoalaWatching,
+} from "@/assets";
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
 import { MascotAvatar } from "../dashboard/components";
+import { GameSessionControls } from "./components";
 
 type MascotMood = "idle" | "watching" | "happy" | "sad";
 
@@ -67,38 +81,37 @@ interface CustomerProfile {
 
 const CUSTOMERS: CustomerProfile[] = [
   {
-    id: "giraffe",
-    name: "Jerapah",
+    id: "dino",
+    name: "Dino",
     sprites: {
-      idle: giraffe,
-      watching: giraffe,
-      happy: giraffe,
-      sad: giraffe,
+      idle: teajiDinoIdle,
+      watching: teajiDinoWatching,
+      happy: teajiDinoHappy,
+      sad: teajiDinoSad,
     },
-    offsetClass: "-mb-4 h-60 w-60 sm:-mb-5 sm:h-76 sm:w-76 lg:h-84 lg:w-84",
+    offsetClass: "-mb-10 h-60 w-60 sm:-mb-14 sm:h-76 sm:w-76 lg:h-84 lg:w-84",
   },
   {
     id: "koala",
     name: "Koala",
     sprites: {
-      idle: koalaJump,
-      watching: koalaJump,
-      happy: koalaJump,
-      sad: koalaJump,
+      idle: teajiKoalaIdle,
+      watching: teajiKoalaWatching,
+      happy: teajiKoalaHappy,
+      sad: teajiKoalaSad,
     },
-    offsetClass: "-mb-5 h-56 w-56 sm:-mb-6 sm:h-72 sm:w-72 lg:h-80 lg:w-80",
+    offsetClass: "-mb-10 h-60 w-60 sm:-mb-14 sm:h-76 sm:w-76 lg:h-84 lg:w-84",
   },
   {
-    id: "dino",
-    name: "Dino",
+    id: "giraffe",
+    name: "Jerapah",
     sprites: {
-      idle: dino,
-      watching: dino,
-      happy: dino,
-      sad: dino,
+      idle: teajiGiraffeIdle,
+      watching: teajiGiraffeWatching,
+      happy: teajiGiraffeHappy,
+      sad: teajiGiraffeSad,
     },
-    offsetClass:
-      "-mb-[68px] h-56 w-56 sm:-mb-[88px] sm:h-74 sm:w-74 lg:-mb-[98px] lg:h-82 lg:w-82",
+    offsetClass: "-mb-10 h-60 w-60 sm:-mb-14 sm:h-76 sm:w-76 lg:h-84 lg:w-84",
   },
 ];
 
@@ -164,6 +177,7 @@ function playTone(frequency: number, durationMs = 150) {
 }
 
 export default function TeajiPlayPage() {
+  const navigate = useNavigate();
   const { childId } = useParams();
   const { data: childrenList = [], isLoading } = useQueryGetChildren();
   const { data: settings } = useQueryGetSettings();
@@ -185,6 +199,7 @@ export default function TeajiPlayPage() {
   const [countdown, setCountdown] = useState(3);
   const [voiceOverride, setVoiceOverride] = useState<boolean | null>(null);
   const [deviceReady, setDeviceReady] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
 
   const [rounds, setRounds] = useState<TeajiSize[]>(() => generateRounds());
   const [roundIndex, setRoundIndex] = useState(0);
@@ -326,7 +341,7 @@ export default function TeajiPlayPage() {
   }, [phase, tutorialStep, voiceEnabled]);
 
   useEffect(() => {
-    if (phase !== "countdown") return;
+    if (phase !== "countdown" || isPaused) return;
     if (soundEnabled) {
       playTone(countdown === 1 ? 784 : 587, 150);
     }
@@ -345,10 +360,10 @@ export default function TeajiPlayPage() {
       }
     }, 850);
     return () => window.clearTimeout(timer);
-  }, [phase, countdown, soundEnabled]);
+  }, [phase, countdown, soundEnabled, isPaused]);
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || isPaused) return;
     const timer = window.setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -359,16 +374,16 @@ export default function TeajiPlayPage() {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [isPlaying]);
+  }, [isPlaying, isPaused]);
 
   useEffect(() => {
-    if (isPlaying && timeLeft === 0) {
+    if (isPlaying && !isPaused && timeLeft === 0) {
       finishGame(roundScores);
     }
-  }, [isPlaying, timeLeft, roundScores, finishGame]);
+  }, [isPlaying, isPaused, timeLeft, roundScores, finishGame]);
 
   useEffect(() => {
-    if (!isPlaying || !isPouring) return;
+    if (!isPlaying || !isPouring || isPaused) return;
     const interval = window.setInterval(() => {
       setFillLevel((prev) =>
         Math.min(
@@ -378,10 +393,10 @@ export default function TeajiPlayPage() {
       );
     }, 40);
     return () => window.clearInterval(interval);
-  }, [isPlaying, isPouring, currentRound]);
+  }, [isPlaying, isPouring, isPaused, currentRound]);
 
   const handleRelease = useCallback(() => {
-    if (!isPlaying || !isPouring) return;
+    if (!isPlaying || !isPouring || isPaused) return;
     setIsPouring(false);
 
     const roundedFill = Math.round(fillLevel);
@@ -409,6 +424,7 @@ export default function TeajiPlayPage() {
   }, [
     isPlaying,
     isPouring,
+    isPaused,
     fillLevel,
     currentRound,
     roundScores,
@@ -419,7 +435,7 @@ export default function TeajiPlayPage() {
 
   const handleHardwareEvent = useCallback(
     (event: { action: "PRESS" | "RELEASE" }) => {
-      if (!isPlaying) return;
+      if (!isPlaying || isPaused) return;
       setIsAutoDemo(false);
       if (event.action === "PRESS") {
         setIsPouring(true);
@@ -427,38 +443,46 @@ export default function TeajiPlayPage() {
         handleRelease();
       }
     },
-    [isPlaying, handleRelease],
+    [isPlaying, isPaused, handleRelease],
   );
 
   useEffect(() => {
-    if (!isPlaying || !isAutoDemo || isPouring || fillLevel > 0) {
+    if (!isPlaying || !isAutoDemo || isPouring || isPaused || fillLevel > 0) {
       return;
     }
     const startTimer = window.setTimeout(() => {
       setIsPouring(true);
     }, 650);
     return () => window.clearTimeout(startTimer);
-  }, [isPlaying, isAutoDemo, isPouring, fillLevel, roundIndex]);
+  }, [isPlaying, isAutoDemo, isPouring, isPaused, fillLevel, roundIndex]);
 
   useEffect(() => {
-    if (!isPlaying || !isAutoDemo || !isPouring) return;
+    if (!isPlaying || !isAutoDemo || !isPouring || isPaused) return;
     if (fillLevel >= currentRound.target - 1) {
       handleRelease();
     }
-  }, [isPlaying, isAutoDemo, isPouring, fillLevel, currentRound, handleRelease]);
+  }, [
+    isPlaying,
+    isAutoDemo,
+    isPouring,
+    isPaused,
+    fillLevel,
+    currentRound,
+    handleRelease,
+  ]);
 
-  useHardwareButtonEvents(isPlaying, handleHardwareEvent);
+  useHardwareButtonEvents(isPlaying && !isPaused, handleHardwareEvent);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.code === "Space" && !event.repeat && isPlaying) {
+      if (event.code === "Space" && !event.repeat && isPlaying && !isPaused) {
         event.preventDefault();
         setIsAutoDemo(false);
         setIsPouring(true);
       }
     }
     function handleKeyUp(event: KeyboardEvent) {
-      if (event.code === "Space" && isPlaying) {
+      if (event.code === "Space" && isPlaying && !isPaused) {
         event.preventDefault();
         handleRelease();
       }
@@ -469,7 +493,7 @@ export default function TeajiPlayPage() {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
     };
-  }, [isPlaying, handleRelease]);
+  }, [isPlaying, isPaused, handleRelease]);
 
   if (isLoading) {
     return <LoadingSpinner />;
@@ -493,48 +517,30 @@ export default function TeajiPlayPage() {
 
   return (
     <div className="relative flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#2C1E1A] select-none">
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 46% 35%, #5C3D2E 0%, #3B261E 54%, #231511 100%)",
-        }}
+      <img
+        src={teajiCafeBg}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom"
       />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/20" />
 
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[76%] opacity-15"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(90deg, #FDE68A 0px, #FDE68A 2px, transparent 2px, transparent 72px)",
+      <GameSessionControls
+        variant="dark"
+        isActiveSession={phase === "playing" || phase === "countdown"}
+        canPause={phase === "playing"}
+        isPaused={isPaused}
+        onPauseChange={(paused) => {
+          setIsPaused(paused);
+          if (paused) setIsPouring(false);
         }}
+        onRestart={handleRestart}
+        onConfirmExit={() => navigate("/dashboard")}
+        childName={child?.name}
+        gameTitle="Teaji Bar"
+        scoreLabel={`${totalScore} / 50`}
+        timeLeft={timeLeft}
       />
-
-      <div className="pointer-events-none absolute left-[10%] top-[24%] z-10 hidden w-56 sm:block">
-        <div className="flex items-end justify-around px-3">
-          <div className="h-12 w-7 rounded-t-lg border-2 border-[#451A03] bg-[#F59E0B]/80" />
-          <div className="h-14 w-8 rounded-t-xl border-2 border-[#451A03] bg-[#10B981]/75" />
-          <div className="h-11 w-7 rounded-t-lg border-2 border-[#451A03] bg-[#EF4444]/75" />
-          <div className="h-13 w-8 rounded-t-xl border-2 border-[#451A03] bg-[#38BDF8]/75" />
-        </div>
-        <div className="h-3 w-full rounded-full border-2 border-[#451A03] bg-[#9A5B2C] shadow-md" />
-      </div>
-
-      <div className="pointer-events-none absolute left-1/4 top-0 z-10 flex flex-col items-center">
-        <div className="h-12 w-1 bg-[#1B110E]" />
-        <div className="h-7 w-16 rounded-t-full border-b-4 border-amber-300 bg-[#B45309] shadow-[0_14px_48px_rgba(253,224,71,0.5)]" />
-      </div>
-      <div className="pointer-events-none absolute right-[30%] top-0 z-10 hidden flex-col items-center sm:flex">
-        <div className="h-10 w-1 bg-[#1B110E]" />
-        <div className="h-7 w-16 rounded-t-full border-b-4 border-amber-300 bg-[#B45309] shadow-[0_14px_48px_rgba(253,224,71,0.5)]" />
-      </div>
-
-      <Link
-        to="/dashboard"
-        aria-label="Kembali ke Dashboard"
-        className="absolute left-4 top-4 z-50 flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-amber-200/35 bg-[#3A251E]/90 text-amber-100 shadow-md transition hover:bg-[#593A2E]"
-      >
-        <ArrowLeft className="h-5 w-5" />
-      </Link>
 
       {(isPlaying || isTutorial) && (
         <div className="pointer-events-none absolute left-1/2 top-4 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-amber-300/30 bg-[#1F1410]/70 px-4 py-1.5 backdrop-blur-xs">
@@ -731,19 +737,19 @@ export default function TeajiPlayPage() {
         <div
           className="relative z-20 flex flex-1 flex-col justify-end"
           onMouseDown={() => {
-            if (!isPlaying) return;
+            if (!isPlaying || isPaused) return;
             setIsAutoDemo(false);
             setIsPouring(true);
           }}
           onMouseUp={handleRelease}
           onTouchStart={(event) => {
-            if (!isPlaying) return;
+            if (!isPlaying || isPaused) return;
             event.preventDefault();
             setIsAutoDemo(false);
             setIsPouring(true);
           }}
           onTouchEnd={(event) => {
-            if (!isPlaying) return;
+            if (!isPlaying || isPaused) return;
             event.preventDefault();
             handleRelease();
           }}
@@ -792,7 +798,7 @@ export default function TeajiPlayPage() {
             </div>
           )}
 
-          <div className="relative mx-auto flex w-full max-w-6xl flex-1 items-end justify-between pl-4 pr-0 sm:pl-10">
+          <div className="relative flex w-full flex-1 items-end justify-between pl-4 pr-0 sm:pl-12">
             <div className="relative z-30 hidden flex-col items-center sm:flex">
               <div className="relative mb-[-2px] flex h-28 w-24 flex-col items-center justify-center rounded-b-[22px] rounded-t-[16px] border-[4px] border-[#3B2314] bg-[#FEF3C7]/20 shadow-[0_10px_24px_rgba(0,0,0,0.45)] backdrop-blur-xs">
                 <div className="absolute -top-5 left-4 flex h-8 w-8 -rotate-12 items-center justify-center rounded-lg border-[3px] border-[#3B2314] bg-mamoru-yellow shadow-xs">
@@ -817,26 +823,15 @@ export default function TeajiPlayPage() {
                 key={`customer-${isTutorial ? "tut" : roundIndex}`}
                 initial={{ x: -80, opacity: 0 }}
                 animate={{
-                  x: mascotMood === "watching" ? 10 : 0,
+                  x: 0,
                   opacity: 1,
-                  y:
-                    mascotMood === "happy"
-                      ? [0, -14, 0]
-                      : mascotMood === "watching"
-                        ? -4
-                        : 0,
-                  rotate:
-                    mascotMood === "watching"
-                      ? 3
-                      : mascotMood === "sad"
-                        ? -4
-                        : 0,
+                  y: mascotMood === "happy" ? [0, -10, 0] : 0,
                 }}
                 exit={{ x: -80, opacity: 0 }}
                 transition={{ duration: 0.3 }}
                 className="relative z-20 flex flex-col items-center"
               >
-                <div className="relative mb-1 rounded-3xl border-[4px] border-[#4A2C1D] bg-[#FFFDF8] px-5 py-2.5 shadow-xl">
+                <div className="relative mb-2 rounded-3xl border-[4px] border-[#4A2C1D] bg-[#FFFDF8] px-5 py-2.5 shadow-xl">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
                     {judgment
                       ? judgment.label
@@ -870,12 +865,12 @@ export default function TeajiPlayPage() {
                 <img
                   src={currentCustomer.sprites[mascotMood]}
                   alt={`${currentCustomer.name} ${mascotMood}`}
-                  className={`object-contain object-bottom drop-shadow-[0_12px_20px_rgba(0,0,0,0.5)] ${currentCustomer.offsetClass}`}
+                  className={`object-contain object-bottom drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)] ${currentCustomer.offsetClass}`}
                 />
               </motion.div>
             </AnimatePresence>
 
-            <div className="relative z-30 flex items-end gap-2 sm:gap-4">
+            <div className="relative z-30 flex items-end gap-0">
               <div className="relative flex flex-col items-center">
                 <div className="relative z-30 flex items-center">
                   <div

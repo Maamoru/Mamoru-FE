@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, RotateCcw, Star } from "lucide-react";
+import { RotateCcw, Star } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutationRecordGameSession, useQueryGetChildren } from "@/api";
 import {
@@ -17,7 +17,7 @@ import {
 } from "@/assets";
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
-import { GameTutorial } from "./components";
+import { GameSessionControls, GameTutorial } from "./components";
 
 type BallColor = "RED" | "GREEN" | "BLUE";
 
@@ -132,6 +132,7 @@ export default function ColorTrainPlayPage() {
   const [attemptCount, setAttemptCount] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isAutoDemo, setIsAutoDemo] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
 
   const startedAtRef = useRef(Date.now());
@@ -230,7 +231,7 @@ export default function ColorTrainPlayPage() {
   }
 
   useEffect(() => {
-    if (!hasStarted || isFinished || isTransitioning) return;
+    if (!hasStarted || isFinished || isTransitioning || isPaused) return;
     const timer = window.setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -241,14 +242,21 @@ export default function ColorTrainPlayPage() {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [hasStarted, isFinished, isTransitioning]);
+  }, [hasStarted, isFinished, isTransitioning, isPaused]);
 
   useEffect(() => {
-    if (hasStarted && timeLeft === 0 && !isFinished && !isTransitioning) {
+    if (
+      hasStarted &&
+      !isPaused &&
+      timeLeft === 0 &&
+      !isFinished &&
+      !isTransitioning
+    ) {
       advanceToNextTrain(score, correctCount, attemptCount, false);
     }
   }, [
     hasStarted,
+    isPaused,
     timeLeft,
     isFinished,
     isTransitioning,
@@ -260,7 +268,8 @@ export default function ColorTrainPlayPage() {
 
   const handleDropBall = useCallback(
     (color: BallColor) => {
-      if (!hasStarted || isFinished || poolRef.current[color] <= 0) return;
+      if (!hasStarted || isFinished || isPaused || poolRef.current[color] <= 0)
+        return;
 
       const nextPool: BallPool = {
         ...poolRef.current,
@@ -302,6 +311,7 @@ export default function ColorTrainPlayPage() {
     [
       hasStarted,
       isFinished,
+      isPaused,
       isTransitioning,
       currentWagon,
       attemptCount,
@@ -318,6 +328,7 @@ export default function ColorTrainPlayPage() {
       !hasStarted ||
       !isAutoDemo ||
       isFinished ||
+      isPaused ||
       isTransitioning ||
       !currentWagon ||
       currentWagon.filled
@@ -332,6 +343,7 @@ export default function ColorTrainPlayPage() {
     hasStarted,
     isAutoDemo,
     isFinished,
+    isPaused,
     isTransitioning,
     currentWagon,
     handleDropBall,
@@ -342,7 +354,8 @@ export default function ColorTrainPlayPage() {
       button: "RED" | "BLUE" | "YELLOW" | "GREEN";
       action: "PRESS" | "RELEASE";
     }) => {
-      if (!hasStarted || isFinished || event.action !== "PRESS") return;
+      if (!hasStarted || isFinished || isPaused || event.action !== "PRESS")
+        return;
       if (
         event.button === "RED" ||
         event.button === "GREEN" ||
@@ -352,14 +365,17 @@ export default function ColorTrainPlayPage() {
         handleDropBall(event.button);
       }
     },
-    [hasStarted, handleDropBall, isFinished],
+    [hasStarted, handleDropBall, isFinished, isPaused],
   );
 
-  useHardwareButtonEvents(hasStarted && !isFinished, handleHardwareEvent);
+  useHardwareButtonEvents(
+    hasStarted && !isFinished && !isPaused,
+    handleHardwareEvent,
+  );
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (!hasStarted || isFinished) return;
+      if (!hasStarted || isFinished || isPaused) return;
       const matched = BALL_OPTIONS.find((item) => item.keyHint === event.key);
       if (matched) {
         setIsAutoDemo(false);
@@ -368,7 +384,7 @@ export default function ColorTrainPlayPage() {
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [hasStarted, handleDropBall, isFinished]);
+  }, [hasStarted, handleDropBall, isFinished, isPaused]);
 
   if (isLoading) {
     return <LoadingSpinner />;
@@ -382,24 +398,28 @@ export default function ColorTrainPlayPage() {
     <div className="relative flex h-[100dvh] w-screen flex-col overflow-hidden bg-gradient-to-b from-[#7DD3FC] via-[#E0F2FE] to-[#DCFCE7] select-none">
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] rounded-t-[45%] bg-[#5BC604]" />
 
-      <div className="relative z-30 flex items-start justify-between px-4 pt-4 sm:px-8 sm:pt-5">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/dashboard"
-            aria-label="Kembali ke Dashboard"
-            className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-white/80 bg-white/90 text-mamoru-ink shadow-sm transition hover:bg-white"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
+      <GameSessionControls
+        variant="light"
+        isActiveSession={hasStarted && !isFinished}
+        canPause={hasStarted && !isFinished}
+        isPaused={isPaused}
+        onPauseChange={setIsPaused}
+        onRestart={handleRestart}
+        onConfirmExit={() => navigate("/dashboard")}
+        childName={child?.name}
+        gameTitle="Color Train"
+        scoreLabel={`${score} / 150`}
+        timeLeft={timeLeft}
+      />
 
-          <div className="rounded-2xl border-4 border-white bg-mamoru-coral px-4 py-1.5 text-center text-white shadow-md">
-            <span className="block text-[10px] font-bold uppercase tracking-widest text-white/85">
-              Waktu
-            </span>
-            <span className="font-display text-2xl font-bold leading-none">
-              {timeLeft}s
-            </span>
-          </div>
+      <div className="relative z-30 flex items-start justify-end gap-3 px-4 pt-4 sm:px-8 sm:pt-5">
+        <div className="rounded-2xl border-4 border-white bg-mamoru-coral px-4 py-1.5 text-center text-white shadow-md">
+          <span className="block text-[10px] font-bold uppercase tracking-widest text-white/85">
+            Waktu
+          </span>
+          <span className="font-display text-2xl font-bold leading-none">
+            {timeLeft}s
+          </span>
         </div>
 
         <div className="rounded-2xl border-4 border-white bg-mamoru-yellow px-4 py-1.5 text-mamoru-ink shadow-md">
