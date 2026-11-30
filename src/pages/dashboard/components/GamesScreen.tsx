@@ -1,7 +1,7 @@
-import { Clock, Flame, Lock, Play, Star } from "lucide-react";
+import { Lock, Play } from "lucide-react";
+import { statStarsIcon, statStreakIcon, statTimerIcon } from "@/assets";
 import type { ChildProfile, GameMode } from "@/types";
 import { DASHBOARD_GAMES } from "../config";
-import { MascotAvatar } from "./MascotAvatar";
 
 interface GamesScreenProps {
   activeChild: ChildProfile | null;
@@ -64,8 +64,12 @@ export function GamesScreen({
               Level {activeChild.level} · Aktif bermain
             </span>
           </div>
-          <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20">
-            <Star className="h-9 w-9 fill-mamoru-yellow text-mamoru-yellow" />
+          <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 p-2">
+            <img
+              src={statStarsIcon}
+              alt="Total Bintang"
+              className="h-full w-full object-contain drop-shadow-xs"
+            />
           </div>
         </div>
 
@@ -83,8 +87,12 @@ export function GamesScreen({
               Konsistensi bermain harian
             </span>
           </div>
-          <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20">
-            <Flame className="h-9 w-9 fill-mamoru-yellow text-mamoru-yellow" />
+          <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 p-2">
+            <img
+              src={statStreakIcon}
+              alt="Streak Aktif"
+              className="h-full w-full object-contain drop-shadow-xs"
+            />
           </div>
         </div>
 
@@ -108,8 +116,12 @@ export function GamesScreen({
               />
             </div>
           </div>
-          <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20">
-            <Clock className="h-9 w-9 text-white" />
+          <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 p-2">
+            <img
+              src={statTimerIcon}
+              alt="Target Main"
+              className="h-full w-full object-contain drop-shadow-xs"
+            />
           </div>
         </div>
       </div>
@@ -155,16 +167,13 @@ export function GamesScreen({
                 />
               </div>
 
-              <div className="mb-2 flex items-center gap-2.5">
-                <MascotAvatar mascot={game.mascot} className="h-9 w-9" />
-                <div>
-                  <h3 className="font-display text-xl font-bold leading-tight text-mamoru-ink">
-                    {game.title}
-                  </h3>
-                  <p className="text-xs font-bold text-slate-500">
-                    {game.mascotLabel}
-                  </p>
-                </div>
+              <div className="mb-2">
+                <h3 className="font-display text-xl font-bold leading-tight text-mamoru-ink">
+                  {game.title}
+                </h3>
+                <p className="mt-0.5 text-xs font-bold text-slate-500">
+                  {game.mascotLabel}
+                </p>
               </div>
 
               <p className="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm">

@@ -1,14 +1,12 @@
 import { motion } from "framer-motion";
-import {
-  Gamepad2,
-  LogOut,
-  Settings,
-  Trophy,
-  Users,
-  X,
-} from "lucide-react";
+import { LogOut, Settings, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import { logoFull } from "@/assets";
+import {
+  logoFull,
+  navChildrenIcon,
+  navGamesIcon,
+  navLeaderboardIcon,
+} from "@/assets";
 import type { ChildProfile } from "@/types";
 import { MascotAvatar } from "./MascotAvatar";
 
@@ -36,29 +34,29 @@ export function DashboardSidebar({
   const navItems: Array<{
     id: DashboardTab;
     label: string;
-    icon: typeof Gamepad2;
+    iconSrc: string;
     iconBg: string;
     badge?: number;
   }> = [
     {
       id: "games",
       label: "Games",
-      icon: Gamepad2,
-      iconBg: "bg-sky-100 text-mamoru-sky",
+      iconSrc: navGamesIcon,
+      iconBg: "bg-sky-100/80",
       badge: 3,
     },
     {
       id: "children",
       label: "Daftar Anak",
-      icon: Users,
-      iconBg: "bg-emerald-100 text-mamoru-grass",
+      iconSrc: navChildrenIcon,
+      iconBg: "bg-emerald-100/80",
       badge: childrenCount,
     },
     {
       id: "leaderboard",
       label: "Leaderboard",
-      icon: Trophy,
-      iconBg: "bg-purple-100 text-mamoru-purple",
+      iconSrc: navLeaderboardIcon,
+      iconBg: "bg-purple-100/80",
     },
   ];
 
@@ -124,7 +122,6 @@ export function DashboardSidebar({
             </p>
 
             {navItems.map((item) => {
-              const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
                 <button
@@ -150,9 +147,14 @@ export function DashboardSidebar({
                   )}
                   <span className="relative z-10 flex items-center gap-3.5">
                     <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${item.iconBg}`}
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl p-1.5 ${item.iconBg}`}
                     >
-                      <Icon className="h-5 w-5" />
+                      <img
+                        src={item.iconSrc}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-full w-full object-contain"
+                      />
                     </span>
                     <span>{item.label}</span>
                   </span>

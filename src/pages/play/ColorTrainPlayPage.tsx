@@ -207,7 +207,6 @@ export default function ColorTrainPlayPage() {
   const [wagons, setWagons] = useState<WagonSlot[]>(() =>
     generateWagonsFromPool(INITIAL_POOL),
   );
-  const [activeWagonIndex, setActiveWagonIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(SECONDS_PER_ROUND);
   const [score, setScore] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
@@ -237,7 +236,6 @@ export default function ColorTrainPlayPage() {
         filled: tutorialStep === 2 && idx === 0,
       }))
     : wagons;
-  const currentWagon = displayWagons[isTutorial ? 0 : activeWagonIndex];
 
   const finishGame = useCallback(
     (finalScore: number, totalCorrect: number, totalAttempts: number) => {
@@ -292,7 +290,6 @@ export default function ColorTrainPlayPage() {
         }
         setTrainIndex((prev) => prev + 1);
         setWagons(nextWagons);
-        setActiveWagonIndex(0);
         setTimeLeft((prev) =>
           addCarryOver ? prev + SECONDS_PER_ROUND : SECONDS_PER_ROUND,
         );
@@ -338,7 +335,6 @@ export default function ColorTrainPlayPage() {
     setPool(freshPool);
     setTrainIndex(0);
     setWagons(generateWagonsFromPool(freshPool));
-    setActiveWagonIndex(0);
     setTimeLeft(SECONDS_PER_ROUND);
     setScore(0);
     setCorrectCount(0);
@@ -448,45 +444,49 @@ export default function ColorTrainPlayPage() {
       const nextAttempts = attemptCount + 1;
       setAttemptCount(nextAttempts);
 
-      if (isTransitioning || !currentWagon) {
+      if (isTransitioning) {
         setScore((prev) => prev - 5);
         if (soundEnabled) playTone(260, 180);
         return;
       }
 
-      if (color === currentWagon.targetColor) {
+      const matchedIdx = wagons.findIndex(
+        (slot) => !slot.filled && slot.targetColor === color,
+      );
+
+      if (matchedIdx !== -1) {
         const nextScore = score + 10;
         const nextCorrect = correctCount + 1;
         setScore(nextScore);
         setCorrectCount(nextCorrect);
         setDropFeedback({
-          wagonIdx: activeWagonIndex,
+          wagonIdx: matchedIdx,
           color,
           ok: true,
           text: "+10!",
         });
-        setWagons((prev) =>
-          prev.map((slot, idx) =>
-            idx === activeWagonIndex ? { ...slot, filled: true } : slot,
-          ),
+        const nextWagons = wagons.map((slot, idx) =>
+          idx === matchedIdx ? { ...slot, filled: true } : slot,
         );
+        setWagons(nextWagons);
         if (soundEnabled) playTone(880, 150);
 
-        if (activeWagonIndex + 1 >= wagons.length) {
+        const allFilled = nextWagons.every((slot) => slot.filled);
+        if (allFilled) {
           advanceToNextTrain(nextScore, nextCorrect, nextAttempts, true);
         } else {
           window.setTimeout(() => {
-            setActiveWagonIndex((prev) => prev + 1);
             setDropFeedback(null);
           }, 420);
         }
       } else {
+        const fallbackIdx = wagons.findIndex((slot) => !slot.filled);
         setScore((prev) => prev - 5);
         setDropFeedback({
-          wagonIdx: activeWagonIndex,
+          wagonIdx: fallbackIdx === -1 ? 0 : fallbackIdx,
           color,
           ok: false,
-          text: "Salah Warna! -5",
+          text: "Tidak Diminta! -5",
         });
         if (soundEnabled) playTone(260, 200);
         window.setTimeout(() => {
@@ -498,43 +498,41 @@ export default function ColorTrainPlayPage() {
       isPlaying,
       isPaused,
       isTransitioning,
-      currentWagon,
+      wagons,
       attemptCount,
       score,
       correctCount,
-      activeWagonIndex,
-      wagons.length,
       soundEnabled,
       advanceToNextTrain,
     ],
   );
 
   useEffect(() => {
-    if (
-      !isPlaying ||
-      !isAutoDemo ||
-      isPaused ||
-      isTransitioning ||
-      dropFeedback ||
-      !currentWagon ||
-      currentWagon.filled
-    ) {
+    if (!isPlaying || !isAutoDemo || isPaused || isTransitioning || dropFeedback) {
       return;
     }
+    const unfilled = wagons
+      .map((slot, idx) => ({ slot, idx }))
+      .filter((item) => !item.slot.filled);
+    if (unfilled.length === 0) return;
+
     const timer = window.setTimeout(() => {
-      if (trainIndex === 0 && activeWagonIndex === 2 && !demoWrongDone) {
-        const wrongOpt = BALL_OPTIONS.find(
+      if (trainIndex === 0 && unfilled.length === 3 && !demoWrongDone) {
+        const unneeded = BALL_OPTIONS.find(
           (opt) =>
-            opt.color !== currentWagon.targetColor && poolRef.current[opt.color] > 1,
+            !unfilled.some((u) => u.slot.targetColor === opt.color) &&
+            poolRef.current[opt.color] > 1,
         );
-        if (wrongOpt) {
+        if (unneeded) {
           setDemoWrongDone(true);
-          handleDropBall(wrongOpt.color);
+          handleDropBall(unneeded.color);
           return;
         }
       }
-      handleDropBall(currentWagon.targetColor);
-    }, 900);
+      const pick =
+        unfilled.length > 1 ? unfilled[unfilled.length - 1] : unfilled[0];
+      handleDropBall(pick.slot.targetColor);
+    }, 850);
     return () => window.clearTimeout(timer);
   }, [
     isPlaying,
@@ -542,9 +540,8 @@ export default function ColorTrainPlayPage() {
     isPaused,
     isTransitioning,
     dropFeedback,
-    currentWagon,
+    wagons,
     trainIndex,
-    activeWagonIndex,
     demoWrongDone,
     handleDropBall,
   ]);
@@ -870,14 +867,30 @@ export default function ColorTrainPlayPage() {
                 animate={{ x: isTransitioning ? "-115%" : "0%" }}
                 exit={{ x: "-115%" }}
                 transition={{ duration: 0.75, ease: "easeInOut" }}
-                className="mx-auto flex w-full max-w-6xl items-end justify-center gap-0.5 px-2 sm:gap-1.5 sm:px-6"
+                className="mx-auto flex w-full max-w-6xl items-end justify-center gap-0 px-2 sm:px-6"
               >
-                <div className="relative shrink-0">
-                  <motion.div
-                    animate={{ y: [0, -14], opacity: [0.7, 0], scale: [0.6, 1.3] }}
-                    transition={{ repeat: Infinity, duration: 1.4 }}
-                    className="pointer-events-none absolute left-4 -top-6 h-6 w-6 rounded-full bg-white/80 blur-[1px]"
-                  />
+                <div className="relative z-20 shrink-0">
+                  {[0, 0.55, 1.1].map((delay, puffIdx) => (
+                    <motion.div
+                      key={puffIdx}
+                      animate={{
+                        x: [0, 14, 36],
+                        y: [0, -24, -52],
+                        opacity: [0, 0.9, 0],
+                        scale: [0.45, 1.1, 1.55],
+                      }}
+                      transition={{
+                        repeat: Infinity,
+                        duration: 1.65,
+                        delay,
+                        ease: "easeOut",
+                      }}
+                      className="pointer-events-none absolute left-[34%] top-0 z-10 flex items-center"
+                    >
+                      <span className="h-5 w-5 rounded-full bg-white/90 shadow-xs sm:h-7 sm:w-7" />
+                      <span className="-ml-2.5 h-4 w-4 rounded-full bg-white/85 sm:h-6 sm:w-6" />
+                    </motion.div>
+                  ))}
                   <img
                     src={currentTrain.image}
                     alt={currentTrain.label}
@@ -889,16 +902,15 @@ export default function ColorTrainPlayPage() {
                   const meta = BALL_OPTIONS.find(
                     (b) => b.color === slot.targetColor,
                   )!;
-                  const isActive =
-                    !isTransitioning &&
-                    idx === (isTutorial ? 0 : activeWagonIndex) &&
-                    !slot.filled;
+                  const isUnfilled = !isTransitioning && !slot.filled;
                   const isFeedbackHere = dropFeedback?.wagonIdx === idx;
 
                   return (
                     <div
                       key={idx}
-                      className="relative flex flex-col items-center"
+                      className={`relative flex flex-col items-center ${
+                        idx === 0 ? "-ml-2 sm:-ml-3.5" : "-ml-1.5 sm:-ml-2.5"
+                      }`}
                     >
                       <div className="mb-1 flex h-12 items-end justify-center sm:h-14">
                         <AnimatePresence mode="wait">
@@ -916,29 +928,25 @@ export default function ColorTrainPlayPage() {
                             >
                               {dropFeedback.text}
                             </motion.span>
-                          ) : !slot.filled ? (
+                          ) : isUnfilled ? (
                             <motion.div
                               key={`target-${idx}`}
-                              animate={
-                                isActive ? { y: [0, -6, 0], scale: [1, 1.12, 1] } : {}
-                              }
-                              transition={{ repeat: Infinity, duration: 0.9 }}
-                              className={`flex items-center gap-1 rounded-full border-2 bg-white px-2 py-0.5 shadow-md ${
-                                isActive
-                                  ? "border-mamoru-yellow ring-4 ring-amber-200/80"
-                                  : "border-slate-200 opacity-85"
-                              }`}
+                              animate={{ y: [0, -4, 0] }}
+                              transition={{
+                                repeat: Infinity,
+                                duration: 1.2,
+                                delay: idx * 0.15,
+                              }}
+                              className="flex items-center gap-1 rounded-full border-2 border-white bg-white px-2 py-0.5 shadow-md"
                             >
                               <img
                                 src={meta.ballImg}
                                 alt={meta.label}
                                 className="h-5 w-5 object-contain sm:h-6 sm:w-6"
                               />
-                              {isActive && (
-                                <span className="hidden font-display text-[11px] font-bold text-mamoru-ink sm:inline">
-                                  {meta.shortLabel}
-                                </span>
-                              )}
+                              <span className="hidden font-display text-[11px] font-bold text-mamoru-ink lg:inline">
+                                {meta.shortLabel}
+                              </span>
                             </motion.div>
                           ) : null}
                         </AnimatePresence>
@@ -958,9 +966,7 @@ export default function ColorTrainPlayPage() {
                         <img
                           src={slot.filled ? meta.wagonImg : wagonEmpty}
                           alt={`Gerbong ${idx + 1}`}
-                          className={`h-20 w-auto object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.25)] transition sm:h-30 lg:h-36 ${
-                            isActive ? "scale-105 brightness-105" : ""
-                          }`}
+                          className="h-20 w-auto object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.25)] transition sm:h-30 lg:h-36"
                         />
                       </div>
                     </div>

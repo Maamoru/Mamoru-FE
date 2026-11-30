@@ -1,5 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { Clock, Lock, UserRound, Volume2, VolumeX } from "lucide-react";
+import {
+  settingParentIcon,
+  settingPinIcon,
+  settingScreentimeIcon,
+  settingSoundIcon,
+  settingVoiceIcon,
+} from "@/assets";
 import type { ParentSetting } from "@/types";
 
 interface SettingsScreenProps {
@@ -86,8 +92,13 @@ export function SettingsScreen({
             className="space-y-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-6"
           >
             <div className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-mamoru-sky">
-                <UserRound className="h-5 w-5" />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-100/80 p-1.5">
+                <img
+                  src={settingParentIcon}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-full w-full object-contain"
+                />
               </div>
               <div>
                 <h3 className="font-display text-base font-bold text-mamoru-ink sm:text-lg">
@@ -122,8 +133,13 @@ export function SettingsScreen({
           <div className="space-y-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-6">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3.5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-mamoru-sky">
-                  <Clock className="h-5 w-5" />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-100/80 p-1.5">
+                  <img
+                    src={settingScreentimeIcon}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div>
                   <h3 className="font-display text-base font-bold text-mamoru-ink sm:text-lg">
@@ -171,12 +187,15 @@ export function SettingsScreen({
         <div className="space-y-4 lg:col-span-6">
           <div className="flex items-center justify-between gap-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-5">
             <div className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
-                {soundEnabled ? (
-                  <Volume2 className="h-5 w-5" />
-                ) : (
-                  <VolumeX className="h-5 w-5" />
-                )}
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100/80 p-1.5">
+                <img
+                  src={settingSoundIcon}
+                  alt=""
+                  aria-hidden="true"
+                  className={`h-full w-full object-contain transition ${
+                    soundEnabled ? "" : "opacity-40 grayscale"
+                  }`}
+                />
               </div>
               <div>
                 <h3 className="font-display text-base font-bold text-mamoru-ink">
@@ -198,8 +217,15 @@ export function SettingsScreen({
 
           <div className="flex items-center justify-between gap-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-5">
             <div className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-mamoru-grass">
-                <Volume2 className="h-5 w-5" />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100/80 p-1.5">
+                <img
+                  src={settingVoiceIcon}
+                  alt=""
+                  aria-hidden="true"
+                  className={`h-full w-full object-contain transition ${
+                    voiceoverEnabled ? "" : "opacity-40 grayscale"
+                  }`}
+                />
               </div>
               <div>
                 <h3 className="font-display text-base font-bold text-mamoru-ink">
@@ -223,8 +249,13 @@ export function SettingsScreen({
           <div className="space-y-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-5">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-start gap-3.5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-purple-100 text-mamoru-purple">
-                  <Lock className="h-5 w-5" />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-purple-100/80 p-1.5">
+                  <img
+                    src={settingPinIcon}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div>
                   <h3 className="font-display text-base font-bold text-mamoru-ink">

@@ -1,17 +1,19 @@
 import {
+  avatarDino,
+  avatarGiraffe,
+  avatarKoala,
   badgeTeaji,
   banana,
-  dino,
   gameColorTrain,
   gameFeedMascot,
   gameTeaji,
-  giraffe,
-  koalaJump,
   leaf,
   meat,
   skillAtensi,
   skillMotorik,
   skillWarna,
+  teajiDrinkYellow,
+  trainGiraffe,
   water,
 } from "@/assets";
 import type { GameMode, MascotType } from "@/types";
@@ -34,9 +36,9 @@ export interface DashboardGameCard {
 }
 
 export const MASCOT_IMAGE_MAP: Record<MascotType, string> = {
-  GIRAFFE: giraffe,
-  DINO: dino,
-  KOALA: koalaJump,
+  GIRAFFE: avatarGiraffe,
+  DINO: avatarDino,
+  KOALA: avatarKoala,
 };
 
 export const MASCOT_BG_MAP: Record<MascotType, string> = {
@@ -164,11 +166,11 @@ export const FOOD_BUTTONS = [
 ] as const;
 
 export const INTEREST_OPTIONS = [
-  { id: "hewan", label: "Hewan & Alam" },
-  { id: "minuman", label: "Toko Teaji" },
-  { id: "gerak", label: "Gerak Aktif" },
-  { id: "warna", label: "Warna & Bentuk" },
-  { id: "kereta", label: "Kereta & Pola" },
+  { id: "hewan", label: "Hewan & Alam", image: leaf },
+  { id: "minuman", label: "Toko Teaji", image: teajiDrinkYellow },
+  { id: "gerak", label: "Gerak Aktif", image: skillMotorik },
+  { id: "warna", label: "Warna & Bentuk", image: skillWarna },
+  { id: "kereta", label: "Kereta & Pola", image: trainGiraffe },
 ];
 
 export const BADGES_CATALOG = [

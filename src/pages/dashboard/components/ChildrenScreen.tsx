@@ -378,9 +378,6 @@ export function ChildrenScreen({
             <div className="space-y-6 lg:col-span-5">
               {lowestPillar && (
                 <div className="space-y-4 rounded-[28px] bg-gradient-to-br from-mamoru-purple to-[#7B2CBF] p-6 text-white shadow-md">
-                  <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-bold">
-                    Rekomendasi Permainan Berikutnya
-                  </span>
                   <h4 className="font-display text-xl font-bold leading-snug">
                     Yuk Tingkatkan Pilar “{lowestPillar.name}”
                   </h4>
@@ -421,13 +418,19 @@ export function ChildrenScreen({
                         key={item.id}
                         type="button"
                         onClick={() => onToggleInterest(selectedChild, item.id)}
-                        className={`rounded-2xl border-2 px-3.5 py-2 text-xs font-bold transition ${
+                        className={`inline-flex items-center gap-2 rounded-2xl border-2 px-3.5 py-2 text-xs font-bold transition ${
                           isActive
                             ? "border-mamoru-sky bg-sky-50 text-mamoru-sky"
                             : "border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-300"
                         }`}
                       >
-                        {item.label}
+                        <img
+                          src={item.image}
+                          alt=""
+                          aria-hidden="true"
+                          className="h-5 w-5 object-contain"
+                        />
+                        <span>{item.label}</span>
                       </button>
                     );
                   })}
