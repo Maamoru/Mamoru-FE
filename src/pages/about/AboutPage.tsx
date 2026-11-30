@@ -72,7 +72,7 @@ export default function AboutPage() {
             <img
               src={dino}
               alt="Dino Mamoru mengintip ceria"
-              className="pointer-events-none absolute -top-[52px] right-6 hidden h-24 w-auto object-contain sm:block"
+              className="pointer-events-none absolute -top-[64px] right-6 hidden h-24 w-auto object-contain sm:block"
             />
             <p className="text-xs font-bold uppercase tracking-widest text-white/80">
               Visi Kami

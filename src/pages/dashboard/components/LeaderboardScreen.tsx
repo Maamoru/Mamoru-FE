@@ -52,7 +52,7 @@ export function LeaderboardScreen({
         <img
           src={dino}
           alt="Dino Mamoru menyemangati leaderboard"
-          className="pointer-events-none absolute -top-[48px] right-8 hidden h-22 w-auto object-contain sm:block"
+          className="pointer-events-none absolute -top-[59px] right-8 hidden h-22 w-auto object-contain sm:block"
         />
         <div>
           <h2 className="font-display text-2xl font-bold sm:text-3xl">

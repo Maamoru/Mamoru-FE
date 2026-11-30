@@ -92,7 +92,7 @@ export default function FaqPage() {
             <img
               src={dino}
               alt="Dino Mamoru mengintip"
-              className="pointer-events-none absolute -top-[52px] right-6 hidden h-24 w-auto object-contain sm:block"
+              className="pointer-events-none absolute -top-[64px] right-6 hidden h-24 w-auto object-contain sm:block"
             />
             <h2 className="font-display text-2xl font-bold">
               Masih punya pertanyaan lain?

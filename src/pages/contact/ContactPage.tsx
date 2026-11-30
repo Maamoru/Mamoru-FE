@@ -116,7 +116,7 @@ export default function ContactPage() {
               <img
                 src={koalaNotes}
                 alt="Koala Mamoru siap mencatat pesan"
-                className="pointer-events-none absolute -top-[52px] right-6 hidden h-24 w-auto object-contain sm:block"
+                className="pointer-events-none absolute -top-[86px] right-6 hidden h-24 w-auto object-contain sm:block"
               />
               <h2 className="font-display text-2xl font-bold text-mamoru-ink">
                 Kirim Pesan Langsung
