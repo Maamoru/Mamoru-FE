@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Play, RotateCcw, Star } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, RotateCcw, Star } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutationRecordGameSession, useQueryGetChildren } from "@/api";
-import { dino, gameTeaji, giraffe, koalaJump } from "@/assets";
+import { dino, giraffe, koalaJump } from "@/assets";
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
+import { GameTutorial } from "./components";
 
 interface TeajiSize {
   label: "Small" | "Medium" | "Large" | "Extra Large";
@@ -51,6 +52,7 @@ function calculateTeajiRoundScore(filled: number, target: number): number {
 }
 
 export default function TeajiPlayPage() {
+  const navigate = useNavigate();
   const { childId } = useParams();
   const { data: childrenList = [], isLoading } = useQueryGetChildren();
   const recordGameMutation = useMutationRecordGameSession();
@@ -319,51 +321,12 @@ export default function TeajiPlayPage() {
       </div>
 
       {!hasStarted ? (
-        <div className="relative z-40 flex flex-1 items-center justify-center p-6">
-          <div className="w-full max-w-lg rounded-[36px] border-4 border-[#8D5524] bg-[#FFFDF8] p-7 text-center shadow-2xl sm:p-9">
-            <img
-              src={gameTeaji}
-              alt="Teaji"
-              className="mx-auto h-28 w-28 object-contain"
-            />
-            <h1 className="mt-3 font-display text-3xl font-bold text-[#582F0E]">
-              Cara Bermain Teaji
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Jadilah barista cilik dan tuangkan minuman tepat di garis hijau!
-            </p>
-
-            <div className="mt-5 space-y-2.5 text-left text-sm font-semibold text-slate-700">
-              <div className="flex items-center gap-3 rounded-2xl bg-amber-50 p-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mamoru-yellow font-display font-bold text-mamoru-ink">
-                  1
-                </span>
-                <span>Lihat ukuran gelas pesanan maskot (Small, Medium, Large, XL).</span>
-              </div>
-              <div className="flex items-center gap-3 rounded-2xl bg-emerald-50 p-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mamoru-grass font-display font-bold text-white">
-                  2
-                </span>
-                <span>Tekan &amp; tahan tombol untuk menuang, lalu lepas tepat di garis hijau!</span>
-              </div>
-              <div className="flex items-center gap-3 rounded-2xl bg-sky-50 p-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mamoru-sky font-display font-bold text-white">
-                  3
-                </span>
-                <span>Selesaikan 5 gelas dalam 30 detik untuk meraih skor maksimal 50 poin.</span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleStartGame}
-              className="btn-tactile mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-mamoru-yellow py-3.5 font-display text-lg font-bold text-mamoru-ink shadow-[0_5px_0_#D97706]"
-            >
-              <Play className="h-5 w-5 fill-current" />
-              <span>Mulai Bermain</span>
-            </button>
-          </div>
-        </div>
+        <GameTutorial
+          mode="TEAJI"
+          childName={child?.name}
+          onBack={() => navigate("/dashboard")}
+          onStart={handleStartGame}
+        />
       ) : isFinished ? (
         <div className="relative z-40 flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-md rounded-[36px] border-4 border-[#8D5524] bg-white p-8 text-center shadow-2xl">

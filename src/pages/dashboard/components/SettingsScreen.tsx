@@ -70,7 +70,7 @@ export function SettingsScreen({
   }
 
   return (
-    <div className="max-w-3xl space-y-6 pt-6">
+    <div className="space-y-6 pt-6">
       <div className="rounded-[26px] border border-sky-100 bg-sky-50/80 p-5 sm:p-6">
         <h2 className="font-display text-xl font-bold text-mamoru-ink">
           Kontrol Pendamping &amp; Kenyamanan Anak
@@ -81,167 +81,171 @@ export function SettingsScreen({
         </p>
       </div>
 
-      <div className="space-y-4">
-        <form
-          onSubmit={handleSaveCaregiverName}
-          className="space-y-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-6"
-        >
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-mamoru-sky">
-              <UserRound className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="font-display text-base font-bold text-mamoru-ink sm:text-lg">
-                Nama Orang Tua / Pendamping
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Nama panggilan yang tampil pada sapaan dashboard Mamoru.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <input
-              type="text"
-              required
-              minLength={2}
-              maxLength={80}
-              value={nameInput}
-              onChange={(event) => setNameInput(event.target.value)}
-              placeholder="Contoh: Ibu Rina"
-              className="flex-1 rounded-2xl border-2 border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-mamoru-ink focus:border-mamoru-sky focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="btn-tactile rounded-2xl bg-mamoru-sky px-5 py-2.5 font-display text-sm font-bold text-white shadow-[0_4px_0_#0096C7] transition hover:brightness-95"
-            >
-              Simpan Nama
-            </button>
-          </div>
-        </form>
-
-        <div className="space-y-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-6">
-          <div className="flex items-start justify-between gap-4">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-6">
+          <form
+            onSubmit={handleSaveCaregiverName}
+            className="space-y-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-6"
+          >
             <div className="flex items-start gap-3.5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-mamoru-sky">
-                <Clock className="h-5 w-5" />
+                <UserRound className="h-5 w-5" />
               </div>
               <div>
                 <h3 className="font-display text-base font-bold text-mamoru-ink sm:text-lg">
-                  Batas Waktu Bermain Harian (Screen Time)
+                  Nama Orang Tua / Pendamping
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  Pilih target durasi bermain terarah per hari.
+                  Nama panggilan yang tampil pada sapaan dashboard Mamoru.
                 </p>
               </div>
             </div>
-            <span className="shrink-0 rounded-2xl bg-mamoru-sky px-3.5 py-1.5 font-display text-sm font-bold text-white">
-              {dailyLimit} Menit
-            </span>
-          </div>
 
-          <div className="grid grid-cols-3 gap-2.5 pt-1 sm:grid-cols-6">
-            {DAILY_LIMIT_STEPS.map((minutes) => {
-              const isSelected = dailyLimit === minutes;
-              return (
-                <button
-                  key={minutes}
-                  type="button"
-                  onClick={() =>
-                    onUpdateSetting({ dailyLimitMinutes: minutes })
-                  }
-                  className={`flex flex-col items-center justify-center rounded-2xl border-2 px-3 py-2.5 font-display text-sm font-bold transition ${
-                    isSelected
-                      ? "border-mamoru-sky bg-sky-50 text-mamoru-sky shadow-2xs"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
-                  }`}
-                >
-                  <span>{minutes} mnt</span>
-                  {minutes === 20 && (
-                    <span className="mt-0.5 text-[10px] font-bold text-amber-600">
-                      Ideal
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <input
+                type="text"
+                required
+                minLength={2}
+                maxLength={80}
+                value={nameInput}
+                onChange={(event) => setNameInput(event.target.value)}
+                placeholder="Contoh: Ibu Rina"
+                className="flex-1 rounded-2xl border-2 border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-mamoru-ink focus:border-mamoru-sky focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="btn-tactile rounded-2xl bg-mamoru-sky px-5 py-2.5 font-display text-sm font-bold text-white shadow-[0_4px_0_#0096C7] transition hover:brightness-95"
+              >
+                Simpan Nama
+              </button>
+            </div>
+          </form>
+
+          <div className="space-y-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-mamoru-sky">
+                  <Clock className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-bold text-mamoru-ink sm:text-lg">
+                    Batas Waktu Bermain Harian
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Pilih target durasi bermain terarah per hari.
+                  </p>
+                </div>
+              </div>
+              <span className="shrink-0 rounded-2xl bg-mamoru-sky px-3.5 py-1.5 font-display text-sm font-bold text-white">
+                {dailyLimit} Menit
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5 pt-1">
+              {DAILY_LIMIT_STEPS.map((minutes) => {
+                const isSelected = dailyLimit === minutes;
+                return (
+                  <button
+                    key={minutes}
+                    type="button"
+                    onClick={() =>
+                      onUpdateSetting({ dailyLimitMinutes: minutes })
+                    }
+                    className={`flex flex-col items-center justify-center rounded-2xl border-2 px-3 py-2.5 font-display text-sm font-bold transition ${
+                      isSelected
+                        ? "border-mamoru-sky bg-sky-50 text-mamoru-sky shadow-2xs"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    }`}
+                  >
+                    <span>{minutes} mnt</span>
+                    {minutes === 20 && (
+                      <span className="mt-0.5 text-[10px] font-bold text-amber-600">
+                        Ideal
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-5">
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
-              {soundEnabled ? (
+        <div className="space-y-4 lg:col-span-6">
+          <div className="flex items-center justify-between gap-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-5">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
+                {soundEnabled ? (
+                  <Volume2 className="h-5 w-5" />
+                ) : (
+                  <VolumeX className="h-5 w-5" />
+                )}
+              </div>
+              <div>
+                <h3 className="font-display text-base font-bold text-mamoru-ink">
+                  Efek Suara &amp; Musik Ceria
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Musik latar lembut dan efek tepuk tangan saat anak menjawab
+                  benar.
+                </p>
+              </div>
+            </div>
+            <ToggleSwitch
+              checked={soundEnabled}
+              activeColorClass="bg-mamoru-grass"
+              label="Aktifkan efek suara dan musik ceria"
+              onToggle={() => onUpdateSetting({ soundEnabled: !soundEnabled })}
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-5">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-mamoru-grass">
                 <Volume2 className="h-5 w-5" />
-              ) : (
-                <VolumeX className="h-5 w-5" />
-              )}
+              </div>
+              <div>
+                <h3 className="font-display text-base font-bold text-mamoru-ink">
+                  Panduan Suara Anak (Voiceover)
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Bacakan instruksi permainan otomatis untuk anak usia dini.
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-display text-base font-bold text-mamoru-ink">
-                Efek Suara &amp; Musik Ceria
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Musik latar lembut dan efek tepuk tangan saat anak menjawab
-                benar.
-              </p>
-            </div>
+            <ToggleSwitch
+              checked={voiceoverEnabled}
+              activeColorClass="bg-mamoru-sky"
+              label="Aktifkan panduan suara anak"
+              onToggle={() =>
+                onUpdateSetting({ voiceoverEnabled: !voiceoverEnabled })
+              }
+            />
           </div>
-          <ToggleSwitch
-            checked={soundEnabled}
-            activeColorClass="bg-mamoru-grass"
-            label="Aktifkan efek suara dan musik ceria"
-            onToggle={() => onUpdateSetting({ soundEnabled: !soundEnabled })}
-          />
-        </div>
 
-        <div className="flex items-center justify-between gap-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-5">
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-mamoru-grass">
-              <Volume2 className="h-5 w-5" />
+          <div className="flex items-center justify-between gap-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-5">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-purple-100 text-mamoru-purple">
+                <Lock className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="font-display text-base font-bold text-mamoru-ink">
+                  PIN Orang Tua
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Kunci akses pengaturan dan tombol Logout dengan verifikasi
+                  orang tua.
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-display text-base font-bold text-mamoru-ink">
-                Panduan Suara Anak (Voiceover)
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Bacakan instruksi permainan otomatis untuk anak usia dini.
-              </p>
-            </div>
+            <ToggleSwitch
+              checked={parentPinEnabled}
+              activeColorClass="bg-mamoru-purple"
+              label="Aktifkan PIN orang tua"
+              onToggle={() =>
+                onUpdateSetting({ parentPinEnabled: !parentPinEnabled })
+              }
+            />
           </div>
-          <ToggleSwitch
-            checked={voiceoverEnabled}
-            activeColorClass="bg-mamoru-sky"
-            label="Aktifkan panduan suara anak"
-            onToggle={() =>
-              onUpdateSetting({ voiceoverEnabled: !voiceoverEnabled })
-            }
-          />
-        </div>
-
-        <div className="flex items-center justify-between gap-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-5">
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-purple-100 text-mamoru-purple">
-              <Lock className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="font-display text-base font-bold text-mamoru-ink">
-                PIN Orang Tua
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Kunci akses pengaturan dan tombol Logout dengan verifikasi orang
-                tua.
-              </p>
-            </div>
-          </div>
-          <ToggleSwitch
-            checked={parentPinEnabled}
-            activeColorClass="bg-mamoru-purple"
-            label="Aktifkan PIN orang tua"
-            onToggle={() =>
-              onUpdateSetting({ parentPinEnabled: !parentPinEnabled })
-            }
-          />
         </div>
       </div>
     </div>

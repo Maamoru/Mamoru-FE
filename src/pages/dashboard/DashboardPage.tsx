@@ -340,6 +340,10 @@ export default function DashboardPage() {
                 }
               }}
               onOpenAddChild={() => setIsAddChildOpen(true)}
+              onUpdateChildProfile={async (id, payload) => {
+                await updateChildMutation.mutateAsync({ id, payload });
+                showToast(`Profil ${payload.name} berhasil diperbarui!`);
+              }}
               onToggleInterest={handleToggleInterest}
               onAddNote={handleAddNote}
             />

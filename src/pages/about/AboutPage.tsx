@@ -42,7 +42,7 @@ export default function AboutPage() {
       <PublicNavbar />
 
       <main className="flex-1">
-        <section className="bg-gradient-to-b from-[#F0F7FF] to-white px-6 py-16 sm:py-20">
+        <section className="bg-white px-6 py-16 sm:py-20">
           <div className="mx-auto max-w-3xl text-center">
             <motion.div
               initial={{ opacity: 0, y: 18 }}

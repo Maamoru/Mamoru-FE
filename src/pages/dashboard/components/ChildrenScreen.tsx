@@ -1,12 +1,24 @@
 import { useState, type FormEvent } from "react";
-import { ArrowLeft, Plus } from "lucide-react";
-import type { ChildProfile, GameMode } from "@/types";
+import { ArrowLeft, Pencil, Plus, X } from "lucide-react";
+import { MamoruSelect } from "@/components/common";
+import type { ChildProfile, GameMode, MascotType } from "@/types";
 import {
   BADGES_CATALOG,
   GAME_MODE_LABEL,
   INTEREST_OPTIONS,
+  MASCOT_LABEL_MAP,
 } from "../config";
 import { MascotAvatar } from "./MascotAvatar";
+
+const MASCOT_CHOICES: MascotType[] = ["GIRAFFE", "DINO", "KOALA"];
+const AGE_OPTIONS = [3, 4, 5, 6].map((val) => ({
+  value: val,
+  label: `${val} Tahun`,
+}));
+const LIMIT_OPTIONS = [15, 20, 30, 45].map((val) => ({
+  value: val,
+  label: `${val} Menit`,
+}));
 
 interface ChildrenScreenProps {
   childrenList: ChildProfile[];
@@ -15,6 +27,10 @@ interface ChildrenScreenProps {
   onOpenDetail: (childId: string | null) => void;
   onPlayAsChild: (childId: string, mode?: GameMode) => void;
   onOpenAddChild: () => void;
+  onUpdateChildProfile: (
+    childId: string,
+    payload: { name: string; age: number; mascot: MascotType; dailyLimit: number },
+  ) => Promise<void>;
   onToggleInterest: (child: ChildProfile, interestId: string) => void;
   onAddNote: (childId: string, content: string) => Promise<void>;
 }
@@ -36,15 +52,47 @@ export function ChildrenScreen({
   onOpenDetail,
   onPlayAsChild,
   onOpenAddChild,
+  onUpdateChildProfile,
   onToggleInterest,
   onAddNote,
 }: ChildrenScreenProps) {
   const [noteInput, setNoteInput] = useState("");
   const [isSubmittingNote, setIsSubmittingNote] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editAge, setEditAge] = useState(4);
+  const [editLimit, setEditLimit] = useState(20);
+  const [editMascot, setEditMascot] = useState<MascotType>("GIRAFFE");
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   const selectedChild = detailChildId
     ? (childrenList.find((c) => c.id === detailChildId) ?? null)
     : null;
+
+  function openEditModal(child: ChildProfile) {
+    setEditName(child.name);
+    setEditAge(child.age);
+    setEditLimit(child.dailyLimit);
+    setEditMascot(child.mascot);
+    setIsEditOpen(true);
+  }
+
+  async function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedChild || editName.trim().length < 2) return;
+    setIsSavingProfile(true);
+    try {
+      await onUpdateChildProfile(selectedChild.id, {
+        name: editName.trim(),
+        age: editAge,
+        mascot: editMascot,
+        dailyLimit: editLimit,
+      });
+      setIsEditOpen(false);
+    } finally {
+      setIsSavingProfile(false);
+    }
+  }
 
   async function handleNoteSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -259,13 +307,23 @@ export function ChildrenScreen({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onPlayAsChild(selectedChild.id)}
-              className="btn-tactile shrink-0 rounded-2xl bg-mamoru-grass px-5 py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_#3E8800]"
-            >
-              Mulai Sesi untuk {selectedChild.name}
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => openEditModal(selectedChild)}
+                className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 font-display text-sm font-bold text-mamoru-ink transition hover:border-mamoru-sky hover:text-mamoru-sky"
+              >
+                <Pencil className="h-4 w-4" />
+                <span>Edit Profil</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onPlayAsChild(selectedChild.id)}
+                className="btn-tactile shrink-0 rounded-2xl bg-mamoru-grass px-5 py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_#3E8800]"
+              >
+                Mulai Sesi untuk {selectedChild.name}
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -525,6 +583,118 @@ export function ChildrenScreen({
             </div>
           </div>
         </div>
-      </div>
+
+      {isEditOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md space-y-5 rounded-[32px] bg-white p-6 shadow-2xl sm:p-7">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-2xl font-bold text-mamoru-ink">
+                Edit Profil {selectedChild.name}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsEditOpen(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveProfile} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="edit-child-name"
+                  className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
+                >
+                  Nama Panggilan Anak
+                </label>
+                <input
+                  id="edit-child-name"
+                  type="text"
+                  required
+                  minLength={2}
+                  value={editName}
+                  onChange={(event) => setEditName(event.target.value)}
+                  className="w-full rounded-2xl border-2 border-slate-200 px-4 py-3 text-sm font-semibold focus:border-mamoru-sky focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="edit-child-age"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    Usia Anak
+                  </label>
+                  <MamoruSelect<number>
+                    id="edit-child-age"
+                    value={editAge}
+                    options={AGE_OPTIONS}
+                    onChange={setEditAge}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="edit-child-limit"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    Batas Main/Hari
+                  </label>
+                  <MamoruSelect<number>
+                    id="edit-child-limit"
+                    value={editLimit}
+                    options={LIMIT_OPTIONS}
+                    onChange={setEditLimit}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Pilih Maskot Favorit
+                </p>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {MASCOT_CHOICES.map((choice) => (
+                    <button
+                      key={choice}
+                      type="button"
+                      onClick={() => setEditMascot(choice)}
+                      className={`flex flex-col items-center rounded-2xl border-2 p-3 transition ${
+                        editMascot === choice
+                          ? "border-mamoru-sky bg-sky-50"
+                          : "border-slate-200 bg-white"
+                      }`}
+                    >
+                      <MascotAvatar mascot={choice} className="h-12 w-12" />
+                      <span className="mt-1 font-display text-xs font-semibold text-mamoru-ink">
+                        {MASCOT_LABEL_MAP[choice]}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEditOpen(false)}
+                  className="rounded-2xl bg-slate-100 px-4 py-2.5 font-display text-sm font-semibold text-slate-600"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingProfile}
+                  className="btn-tactile rounded-2xl bg-mamoru-sky px-5 py-2.5 font-display text-sm font-semibold text-white shadow-[0_4px_0_#0096C7] disabled:opacity-60"
+                >
+                  {isSavingProfile ? "Menyimpan..." : "Simpan Perubahan"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

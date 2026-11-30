@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Play, RotateCcw, Star } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, RotateCcw, Star } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutationRecordGameSession, useQueryGetChildren } from "@/api";
 import {
   ballBlue,
   ballGreen,
   ballRed,
-  gameColorTrain,
   trainDino,
   trainGiraffe,
   trainKoala,
@@ -18,6 +17,7 @@ import {
 } from "@/assets";
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
+import { GameTutorial } from "./components";
 
 type BallColor = "RED" | "GREEN" | "BLUE";
 
@@ -107,6 +107,7 @@ function generateWagonsFromPool(pool: BallPool): WagonSlot[] {
 }
 
 export default function ColorTrainPlayPage() {
+  const navigate = useNavigate();
   const { childId } = useParams();
   const { data: childrenList = [], isLoading } = useQueryGetChildren();
   const recordGameMutation = useMutationRecordGameSession();
@@ -405,51 +406,12 @@ export default function ColorTrainPlayPage() {
       </div>
 
       {!hasStarted ? (
-        <div className="relative z-40 flex flex-1 items-center justify-center p-6">
-          <div className="w-full max-w-lg rounded-[36px] border-4 border-white bg-white p-7 text-center shadow-2xl sm:p-9">
-            <img
-              src={gameColorTrain}
-              alt="Color Train"
-              className="mx-auto h-28 w-28 object-contain"
-            />
-            <h1 className="mt-3 font-display text-3xl font-bold text-mamoru-ink">
-              Cara Bermain Color Train
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Muat bola warna yang tepat ke 5 gerbong di setiap kereta!
-            </p>
-
-            <div className="mt-5 space-y-2.5 text-left text-sm font-semibold text-slate-700">
-              <div className="flex items-center gap-3 rounded-2xl bg-purple-50 p-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mamoru-purple font-display font-bold text-white">
-                  1
-                </span>
-                <span>Kereta Jerapah, Dino, dan Koala masuk satu per satu dari kanan.</span>
-              </div>
-              <div className="flex items-center gap-3 rounded-2xl bg-amber-50 p-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mamoru-yellow font-display font-bold text-mamoru-ink">
-                  2
-                </span>
-                <span>Masukkan bola Merah, Hijau, atau Biru sesuai tanda warna gerbong aktif.</span>
-              </div>
-              <div className="flex items-center gap-3 rounded-2xl bg-emerald-50 p-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mamoru-grass font-display font-bold text-white">
-                  3
-                </span>
-                <span>Benar +10 poin, salah -5 poin. Tersedia 15 bola (5 tiap warna) untuk 3 kereta!</span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleStartGame}
-              className="btn-tactile mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-mamoru-purple py-3.5 font-display text-lg font-bold text-white shadow-[0_5px_0_#7B2CBF]"
-            >
-              <Play className="h-5 w-5 fill-current" />
-              <span>Mulai Bermain</span>
-            </button>
-          </div>
-        </div>
+        <GameTutorial
+          mode="COLOR_TRAIN"
+          childName={child?.name}
+          onBack={() => navigate("/dashboard")}
+          onStart={handleStartGame}
+        />
       ) : isFinished ? (
         <div className="relative z-40 flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-md rounded-[36px] border-4 border-white bg-white p-8 text-center shadow-2xl">
