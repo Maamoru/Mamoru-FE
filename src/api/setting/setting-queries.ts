@@ -27,6 +27,7 @@ export function useMutationUpdateSettings() {
         soundEnabled: boolean;
         voiceoverEnabled: boolean;
         parentPinEnabled: boolean;
+        parentPin: string;
       }>,
     ) => {
       const response = await apiClient.patch<ApiSingleResponse<ParentSetting>>(

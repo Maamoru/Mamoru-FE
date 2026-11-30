@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import {
   Gamepad2,
   LogOut,
@@ -130,13 +131,24 @@ export function DashboardSidebar({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectTab(item.id)}
-                  className={`flex w-full items-center justify-between px-4 py-3.5 text-left font-display text-[16px] font-semibold transition-all lg:pr-5 ${
+                  className={`relative flex w-full items-center justify-between px-4 py-3.5 text-left font-display text-[16px] font-semibold transition-colors lg:pr-5 ${
                     isActive
-                      ? "nav-item-active"
+                      ? "text-mamoru-sky"
                       : "text-slate-600 hover:text-mamoru-sky"
                   }`}
                 >
-                  <span className="flex items-center gap-3.5">
+                  {isActive && (
+                    <motion.span
+                      layoutId="sidebar-active-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                      }}
+                      className="pointer-events-none absolute inset-0 rounded-2xl bg-white shadow-xs lg:rounded-r-none lg:rounded-l-[24px] lg:shadow-none"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-3.5">
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${item.iconBg}`}
                     >
@@ -145,7 +157,7 @@ export function DashboardSidebar({
                     <span>{item.label}</span>
                   </span>
                   {item.badge !== undefined && (
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                    <span className="relative z-10 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
                       {item.badge}
                     </span>
                   )}

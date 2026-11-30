@@ -42,8 +42,12 @@ export default function FeedMascotPlayPage() {
   const { data: childrenList = [], isLoading } = useQueryGetChildren();
   const recordGameMutation = useMutationRecordGameSession();
 
+  const [activeChildId, setActiveChildId] = useState<string | undefined>(childId);
   const child =
-    childrenList.find((item) => item.id === childId) ?? childrenList[0] ?? null;
+    childrenList.find((item) => item.id === activeChildId) ??
+    childrenList.find((item) => item.id === childId) ??
+    childrenList[0] ??
+    null;
 
   const [hasStarted, setHasStarted] = useState(false);
   const [roundNumber, setRoundNumber] = useState(1);
@@ -95,7 +99,8 @@ export default function FeedMascotPlayPage() {
     [child, recordGameMutation],
   );
 
-  function handleStartGame() {
+  function handleStartGame(selectedId: string) {
+    setActiveChildId(selectedId);
     finishedRef.current = false;
     startedAtRef.current = Date.now();
     setHasStarted(true);
@@ -289,7 +294,8 @@ export default function FeedMascotPlayPage() {
       {!hasStarted ? (
         <GameTutorial
           mode="FEED_MASCOT"
-          childName={child?.name}
+          childrenList={childrenList}
+          initialChildId={child?.id}
           onBack={() => navigate("/dashboard")}
           onStart={handleStartGame}
         />

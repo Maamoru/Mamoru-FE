@@ -12,6 +12,7 @@ interface SettingsScreenProps {
       soundEnabled: boolean;
       voiceoverEnabled: boolean;
       parentPinEnabled: boolean;
+      parentPin: string;
     }>,
   ) => void;
 }
@@ -57,6 +58,7 @@ export function SettingsScreen({
   onUpdateSetting,
 }: SettingsScreenProps) {
   const [nameInput, setNameInput] = useState(caregiverName);
+  const [pinInput, setPinInput] = useState(setting?.parentPin ?? "1234");
   const dailyLimit = setting?.dailyLimitMinutes ?? 20;
   const soundEnabled = setting?.soundEnabled ?? true;
   const voiceoverEnabled = setting?.voiceoverEnabled ?? true;
@@ -69,18 +71,14 @@ export function SettingsScreen({
     onUpdateSetting({ caregiverName: trimmed });
   }
 
-  return (
-    <div className="space-y-6 pt-6">
-      <div className="rounded-[26px] border border-sky-100 bg-sky-50/80 p-5 sm:p-6">
-        <h2 className="font-display text-xl font-bold text-mamoru-ink">
-          Kontrol Pendamping &amp; Kenyamanan Anak
-        </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Atur profil pendamping, durasi bermain harian sehat, dan pengalaman
-          audio untuk semua profil anak.
-        </p>
-      </div>
+  function handleSavePin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!/^\d{4}$/.test(pinInput)) return;
+    onUpdateSetting({ parentPin: pinInput });
+  }
 
+  return (
+    <div className="pt-6">
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-6">
           <form
@@ -222,29 +220,59 @@ export function SettingsScreen({
             />
           </div>
 
-          <div className="flex items-center justify-between gap-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-5">
-            <div className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-purple-100 text-mamoru-purple">
-                <Lock className="h-5 w-5" />
+          <div className="space-y-4 rounded-[26px] border border-slate-200/80 bg-slate-50/60 p-5">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-purple-100 text-mamoru-purple">
+                  <Lock className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-bold text-mamoru-ink">
+                    PIN Orang Tua
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Kunci akses Settings dan Logout dengan PIN 4 digit orang
+                    tua.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-display text-base font-bold text-mamoru-ink">
-                  PIN Orang Tua
-                </h3>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Kunci akses pengaturan dan tombol Logout dengan verifikasi
-                  orang tua.
-                </p>
-              </div>
+              <ToggleSwitch
+                checked={parentPinEnabled}
+                activeColorClass="bg-mamoru-purple"
+                label="Aktifkan PIN orang tua"
+                onToggle={() =>
+                  onUpdateSetting({ parentPinEnabled: !parentPinEnabled })
+                }
+              />
             </div>
-            <ToggleSwitch
-              checked={parentPinEnabled}
-              activeColorClass="bg-mamoru-purple"
-              label="Aktifkan PIN orang tua"
-              onToggle={() =>
-                onUpdateSetting({ parentPinEnabled: !parentPinEnabled })
-              }
-            />
+
+            {parentPinEnabled && (
+              <form
+                onSubmit={handleSavePin}
+                className="flex flex-col gap-2.5 border-t border-slate-200/70 pt-3.5 sm:flex-row sm:items-center"
+              >
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  pattern="\d{4}"
+                  required
+                  value={pinInput}
+                  onChange={(event) =>
+                    setPinInput(event.target.value.replace(/\D/g, "").slice(0, 4))
+                  }
+                  placeholder="PIN 4 digit (contoh: 1234)"
+                  className="flex-1 rounded-2xl border-2 border-slate-200 bg-white px-4 py-2 text-center font-display text-base font-bold tracking-[0.4em] text-mamoru-ink focus:border-mamoru-purple focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={pinInput.length !== 4}
+                  className="btn-tactile rounded-2xl bg-mamoru-purple px-5 py-2.5 font-display text-sm font-bold text-white shadow-[0_4px_0_#7B2CBF] disabled:opacity-50"
+                >
+                  Simpan PIN
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </div>

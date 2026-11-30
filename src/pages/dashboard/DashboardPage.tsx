@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { ChevronDown, Menu } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown, Lock, LogOut, Menu, X } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   useMutationAddObservationNote,
@@ -13,7 +14,6 @@ import {
   useQueryGetSettings,
 } from "@/api";
 import { logoFull } from "@/assets";
-import { LoadingSpinner } from "@/components/common";
 import type { ChildProfile, GameMode, LeaderboardPeriod } from "@/types";
 import {
   AddChildModal,
@@ -39,6 +39,12 @@ export default function DashboardPage() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [isAddChildOpen, setIsAddChildOpen] = useState(false);
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+  const [pinGateAction, setPinGateAction] = useState<
+    "settings" | "logout" | null
+  >(null);
+  const [pinEntry, setPinEntry] = useState("");
+  const [pinError, setPinError] = useState("");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const { data: session } = useQueryGetSession();
@@ -80,9 +86,52 @@ export default function DashboardPage() {
     }
   }
 
-  async function handleLogout() {
+  async function executeLogout() {
+    setIsLogoutConfirmOpen(false);
     await signOutMutation.mutateAsync();
     navigate("/login", { replace: true });
+  }
+
+  function handleRequestLogout() {
+    if (settings?.parentPinEnabled) {
+      setPinEntry("");
+      setPinError("");
+      setPinGateAction("logout");
+      return;
+    }
+    setIsLogoutConfirmOpen(true);
+  }
+
+  function handleSelectTab(tab: DashboardTab) {
+    setIsMobileSidebarOpen(false);
+    if (tab === "settings" && settings?.parentPinEnabled && activeTab !== "settings") {
+      setPinEntry("");
+      setPinError("");
+      setPinGateAction("settings");
+      return;
+    }
+    setActiveTab(tab);
+    if (tab === "children") {
+      setSelectedDetailChildId(null);
+    }
+  }
+
+  function handleVerifyPin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const expectedPin = settings?.parentPin ?? "1234";
+    if (pinEntry !== expectedPin) {
+      setPinError("PIN belum sesuai. Coba lagi ya.");
+      return;
+    }
+    const action = pinGateAction;
+    setPinGateAction(null);
+    setPinEntry("");
+    setPinError("");
+    if (action === "settings") {
+      setActiveTab("settings");
+    } else if (action === "logout") {
+      setIsLogoutConfirmOpen(true);
+    }
   }
 
   async function handleCreateChild(payload: {
@@ -192,15 +241,9 @@ export default function DashboardPage() {
         activeChild={activeChild}
         childrenCount={childrenList.length}
         isMobileOpen={isMobileSidebarOpen}
-        onSelectTab={(tab) => {
-          setActiveTab(tab);
-          if (tab === "children") {
-            setSelectedDetailChildId(null);
-          }
-          setIsMobileSidebarOpen(false);
-        }}
+        onSelectTab={handleSelectTab}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
-        onRequestLogout={handleLogout}
+        onRequestLogout={handleRequestLogout}
       />
 
       <main className="min-w-0 flex-1 p-3 sm:p-5 lg:py-4 lg:pl-0 lg:pr-4">
@@ -305,64 +348,121 @@ export default function DashboardPage() {
           </div>
 
           {isLoadingChildren ? (
-            <LoadingSpinner />
-          ) : activeTab === "games" && !activeChild ? (
-            <OnboardingWelcome
-              initialCaregiverName={session?.user.name ?? ""}
-              isSubmitting={
-                updateSettingsMutation.isPending ||
-                createChildMutation.isPending
-              }
-              onComplete={handleCompleteOnboarding}
-            />
-          ) : activeTab === "games" ? (
-            <GamesScreen
-              activeChild={activeChild}
-              onPlayGame={(mode) => handleLaunchGame(mode)}
-              onOpenChildren={() => {
-                setSelectedDetailChildId(activeChild?.id ?? null);
-                setActiveTab("children");
-              }}
-              onOpenAddChild={() => setIsAddChildOpen(true)}
-            />
-          ) : activeTab === "children" ? (
-            <ChildrenScreen
-              childrenList={childrenList}
-              activeChildId={activeChild?.id ?? null}
-              detailChildId={selectedDetailChildId}
-              onOpenDetail={(id) => setSelectedDetailChildId(id)}
-              onPlayAsChild={(id, mode) => {
-                setActiveChildId(id);
-                if (mode) {
-                  handleLaunchGame(mode, id);
-                } else {
-                  setActiveTab("games");
-                }
-              }}
-              onOpenAddChild={() => setIsAddChildOpen(true)}
-              onUpdateChildProfile={async (id, payload) => {
-                await updateChildMutation.mutateAsync({ id, payload });
-                showToast(`Profil ${payload.name} berhasil diperbarui!`);
-              }}
-              onToggleInterest={handleToggleInterest}
-              onAddNote={handleAddNote}
-            />
-          ) : activeTab === "leaderboard" ? (
-            <LeaderboardScreen
-              period={leaderboardPeriod}
-              rows={leaderboardRows}
-              onChangePeriod={setLeaderboardPeriod}
-            />
+            <div className="space-y-7 pt-6 animate-pulse">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                {[0, 1, 2].map((idx) => (
+                  <div
+                    key={idx}
+                    className="flex h-36 items-center justify-between rounded-[26px] bg-slate-100 p-6"
+                  >
+                    <div className="space-y-3">
+                      <div className="h-3.5 w-28 rounded-full bg-slate-200" />
+                      <div className="h-9 w-24 rounded-2xl bg-slate-200" />
+                      <div className="h-5 w-32 rounded-full bg-slate-200/80" />
+                    </div>
+                    <div className="h-16 w-16 rounded-2xl bg-slate-200" />
+                  </div>
+                ))}
+              </div>
+              <div className="space-y-2 pt-1">
+                <div className="h-6 w-64 rounded-full bg-slate-200" />
+                <div className="h-4 w-80 rounded-full bg-slate-100" />
+              </div>
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {[0, 1, 2].map((idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-col justify-between rounded-[28px] border-2 border-slate-100 bg-slate-50/70 p-6"
+                  >
+                    <div className="space-y-4">
+                      <div className="h-40 w-full rounded-3xl bg-white" />
+                      <div className="flex items-center gap-3">
+                        <div className="h-9 w-9 rounded-2xl bg-slate-200" />
+                        <div className="space-y-1.5">
+                          <div className="h-4 w-32 rounded-full bg-slate-200" />
+                          <div className="h-3 w-24 rounded-full bg-slate-200/80" />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="h-3 w-full rounded-full bg-slate-200/70" />
+                        <div className="h-3 w-4/5 rounded-full bg-slate-200/70" />
+                      </div>
+                    </div>
+                    <div className="mt-6 h-12 w-full rounded-2xl bg-slate-200" />
+                  </div>
+                ))}
+              </div>
+            </div>
           ) : (
-            <SettingsScreen
-              caregiverName={session?.user.name ?? ""}
-              setting={settings}
-              onUpdateSetting={(payload) =>
-                updateSettingsMutation.mutate(payload, {
-                  onSuccess: () => showToast("Pengaturan berhasil disimpan"),
-                })
-              }
-            />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${activeTab}-${selectedDetailChildId ?? "list"}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+              >
+                {activeTab === "games" && !activeChild ? (
+                  <OnboardingWelcome
+                    initialCaregiverName={session?.user.name ?? ""}
+                    isSubmitting={
+                      updateSettingsMutation.isPending ||
+                      createChildMutation.isPending
+                    }
+                    onComplete={handleCompleteOnboarding}
+                  />
+                ) : activeTab === "games" ? (
+                  <GamesScreen
+                    activeChild={activeChild}
+                    onPlayGame={(mode) => handleLaunchGame(mode)}
+                    onOpenChildren={() => {
+                      setSelectedDetailChildId(activeChild?.id ?? null);
+                      setActiveTab("children");
+                    }}
+                    onOpenAddChild={() => setIsAddChildOpen(true)}
+                  />
+                ) : activeTab === "children" ? (
+                  <ChildrenScreen
+                    childrenList={childrenList}
+                    activeChildId={activeChild?.id ?? null}
+                    detailChildId={selectedDetailChildId}
+                    onOpenDetail={(id) => setSelectedDetailChildId(id)}
+                    onPlayAsChild={(id, mode) => {
+                      setActiveChildId(id);
+                      if (mode) {
+                        handleLaunchGame(mode, id);
+                      } else {
+                        setActiveTab("games");
+                      }
+                    }}
+                    onOpenAddChild={() => setIsAddChildOpen(true)}
+                    onUpdateChildProfile={async (id, payload) => {
+                      await updateChildMutation.mutateAsync({ id, payload });
+                      showToast(`Profil ${payload.name} berhasil diperbarui!`);
+                    }}
+                    onToggleInterest={handleToggleInterest}
+                    onAddNote={handleAddNote}
+                  />
+                ) : activeTab === "leaderboard" ? (
+                  <LeaderboardScreen
+                    period={leaderboardPeriod}
+                    rows={leaderboardRows}
+                    onChangePeriod={setLeaderboardPeriod}
+                  />
+                ) : (
+                  <SettingsScreen
+                    caregiverName={session?.user.name ?? ""}
+                    setting={settings}
+                    onUpdateSetting={(payload) =>
+                      updateSettingsMutation.mutate(payload, {
+                        onSuccess: () =>
+                          showToast("Pengaturan berhasil disimpan"),
+                      })
+                    }
+                  />
+                )}
+              </motion.div>
+            </AnimatePresence>
           )}
         </div>
       </main>
@@ -373,6 +473,96 @@ export default function DashboardPage() {
           onClose={() => setIsAddChildOpen(false)}
           onSubmit={handleCreateChild}
         />
+      )}
+
+      {pinGateAction && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-sm rounded-[32px] bg-white p-6 text-center shadow-2xl sm:p-7">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setPinGateAction(null)}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-mamoru-purple">
+              <Lock className="h-7 w-7" />
+            </div>
+            <h3 className="mt-4 font-display text-2xl font-bold text-mamoru-ink">
+              Masukkan PIN Orang Tua
+            </h3>
+            <p className="mt-1 text-xs text-slate-500">
+              Verifikasi PIN 4 digit untuk{" "}
+              {pinGateAction === "settings"
+                ? "membuka menu Settings"
+                : "keluar dari akun"}
+              .
+            </p>
+
+            <form onSubmit={handleVerifyPin} className="mt-5 space-y-3">
+              <input
+                type="password"
+                inputMode="numeric"
+                maxLength={4}
+                autoFocus
+                required
+                value={pinEntry}
+                onChange={(event) => {
+                  setPinEntry(event.target.value.replace(/\D/g, "").slice(0, 4));
+                  setPinError("");
+                }}
+                placeholder="••••"
+                className="w-full rounded-2xl border-2 border-slate-200 px-4 py-3 text-center font-display text-2xl font-bold tracking-[0.6em] text-mamoru-ink focus:border-mamoru-purple focus:outline-none"
+              />
+              {pinError && (
+                <p className="text-xs font-bold text-rose-600">{pinError}</p>
+              )}
+              <button
+                type="submit"
+                disabled={pinEntry.length !== 4}
+                className="btn-tactile w-full rounded-2xl bg-mamoru-purple py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_#7B2CBF] disabled:opacity-50"
+              >
+                Verifikasi PIN
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {isLogoutConfirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-sm rounded-[32px] bg-white p-6 text-center shadow-2xl sm:p-7">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-100 text-mamoru-coral">
+              <LogOut className="h-7 w-7" />
+            </div>
+            <h3 className="mt-4 font-display text-2xl font-bold text-mamoru-ink">
+              Keluar dari Mamoru?
+            </h3>
+            <p className="mt-1.5 text-sm text-slate-500">
+              Semua progres bermain dan bintang anak sudah tersimpan otomatis di
+              akun kamu.
+            </p>
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setIsLogoutConfirmOpen(false)}
+                className="flex-1 rounded-2xl bg-slate-100 py-3 font-display text-sm font-bold text-slate-600 transition hover:bg-slate-200"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={signOutMutation.isPending}
+                onClick={executeLogout}
+                className="btn-tactile flex-1 rounded-2xl bg-mamoru-coral py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_#D62828] disabled:opacity-60"
+              >
+                {signOutMutation.isPending ? "Keluar..." : "Ya, Keluar"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {toastMessage && (

@@ -145,17 +145,6 @@ export function GamesScreen({
             }`}
           >
             <div>
-              <div className="mb-4 flex flex-wrap gap-1.5">
-                {game.badges.map((badge, index) => (
-                  <span
-                    key={badge}
-                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${game.badgeStyles[index]}`}
-                  >
-                    {badge}
-                  </span>
-                ))}
-              </div>
-
               <div className="mb-4 flex h-40 items-center justify-center overflow-hidden rounded-3xl border border-white bg-white p-3 shadow-2xs">
                 <img
                   src={game.image}

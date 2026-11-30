@@ -112,8 +112,12 @@ export default function ColorTrainPlayPage() {
   const { data: childrenList = [], isLoading } = useQueryGetChildren();
   const recordGameMutation = useMutationRecordGameSession();
 
+  const [activeChildId, setActiveChildId] = useState<string | undefined>(childId);
   const child =
-    childrenList.find((item) => item.id === childId) ?? childrenList[0] ?? null;
+    childrenList.find((item) => item.id === activeChildId) ??
+    childrenList.find((item) => item.id === childId) ??
+    childrenList[0] ??
+    null;
 
   const [hasStarted, setHasStarted] = useState(false);
   const [pool, setPool] = useState<BallPool>(() => ({ ...INITIAL_POOL }));
@@ -200,7 +204,8 @@ export default function ColorTrainPlayPage() {
     [trainIndex, finishGame],
   );
 
-  function handleStartGame() {
+  function handleStartGame(selectedId: string) {
+    setActiveChildId(selectedId);
     finishedRef.current = false;
     startedAtRef.current = Date.now();
     setHasStarted(true);
@@ -408,7 +413,8 @@ export default function ColorTrainPlayPage() {
       {!hasStarted ? (
         <GameTutorial
           mode="COLOR_TRAIN"
-          childName={child?.name}
+          childrenList={childrenList}
+          initialChildId={child?.id}
           onBack={() => navigate("/dashboard")}
           onStart={handleStartGame}
         />

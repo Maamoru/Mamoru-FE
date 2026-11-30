@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
+  Check,
   ChevronLeft,
   ChevronRight,
   Play,
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { useQueryGetSettings } from "@/api";
 import {
   ballBlue,
   ballGreen,
@@ -27,7 +29,8 @@ import {
   wagonRed,
   waitingGif,
 } from "@/assets";
-import type { GameMode } from "@/types";
+import type { ChildProfile, GameMode } from "@/types";
+import { MascotAvatar } from "../../dashboard/components";
 import { FOOD_BUTTONS } from "../../dashboard/config";
 
 interface TutorialStep {
@@ -42,14 +45,15 @@ const TUTORIAL_CONTENT: Record<
     title: string;
     accentPill: string;
     ctaClass: string;
+    cardBorder: string;
     steps: TutorialStep[];
   }
 > = {
   TEAJI: {
     title: "Teaji Bar",
-    accentPill: "bg-amber-100 text-amber-800",
-    ctaClass:
-      "bg-mamoru-yellow text-mamoru-ink shadow-[0_5px_0_#D97706]",
+    accentPill: "bg-amber-100 text-amber-900",
+    ctaClass: "bg-mamoru-yellow text-mamoru-ink shadow-[0_5px_0_#D97706]",
+    cardBorder: "border-[#8D5524]",
     steps: [
       {
         title: "Lihat Pesanan Maskot",
@@ -81,6 +85,7 @@ const TUTORIAL_CONTENT: Record<
     title: "Feed 3 Mascot",
     accentPill: "bg-emerald-100 text-emerald-800",
     ctaClass: "bg-mamoru-grass text-white shadow-[0_5px_0_#3E8800]",
+    cardBorder: "border-white",
     steps: [
       {
         title: "Kenali 4 Tombol Warna",
@@ -112,6 +117,7 @@ const TUTORIAL_CONTENT: Record<
     title: "Color Train",
     accentPill: "bg-purple-100 text-purple-800",
     ctaClass: "bg-mamoru-purple text-white shadow-[0_5px_0_#7B2CBF]",
+    cardBorder: "border-white",
     steps: [
       {
         title: "Kereta Masuk Stasiun",
@@ -140,6 +146,81 @@ const TUTORIAL_CONTENT: Record<
     ],
   },
 };
+
+function playChime(frequency: number, durationMs = 150) {
+  try {
+    const AudioCtx =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      ctx.currentTime + durationMs / 1000,
+    );
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + durationMs / 1000 + 0.02);
+  } catch {
+    return;
+  }
+}
+
+function WorldBackdrop({ mode }: { mode: GameMode }) {
+  if (mode === "TEAJI") {
+    return (
+      <>
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 42% 35%, #593A2E 0%, #3A251E 52%, #241612 100%)",
+          }}
+        />
+        <div className="pointer-events-none absolute left-1/4 top-0 flex flex-col items-center">
+          <div className="h-10 w-1 bg-[#1B110E]" />
+          <div className="h-6 w-14 rounded-t-full border-b-4 border-amber-300 bg-[#B45309] shadow-[0_12px_40px_rgba(253,224,71,0.45)]" />
+        </div>
+        <div className="pointer-events-none absolute right-1/4 top-0 hidden flex-col items-center sm:flex">
+          <div className="h-10 w-1 bg-[#1B110E]" />
+          <div className="h-6 w-14 rounded-t-full border-b-4 border-amber-300 bg-[#B45309] shadow-[0_12px_40px_rgba(253,224,71,0.45)]" />
+        </div>
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 border-t-[8px] border-[#451A03] sm:h-24"
+          style={{
+            background:
+              "repeating-linear-gradient(180deg, #9A5B2C 0px, #9A5B2C 18px, #854D22 18px, #854D22 22px)",
+          }}
+        />
+      </>
+    );
+  }
+
+  if (mode === "FEED_MASCOT") {
+    return (
+      <>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#8CE0FF] via-[#D6F5FF] to-[#E9FCD8]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[32%] rounded-t-[48%] bg-[#5BC604]" />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#7DD3FC] via-[#E0F2FE] to-[#DCFCE7]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%] rounded-t-[45%] bg-[#5BC604]" />
+      <div className="pointer-events-none absolute inset-x-6 bottom-12 h-3 rounded-full border-y-2 border-[#5C3A21] bg-[#8D5524] opacity-75" />
+    </>
+  );
+}
 
 function TutorialStageVisual({
   mode,
@@ -359,19 +440,37 @@ function TutorialStageVisual({
 
 interface GameTutorialProps {
   mode: GameMode;
-  childName?: string;
+  childrenList: ChildProfile[];
+  initialChildId?: string;
   onBack: () => void;
-  onStart: () => void;
+  onStart: (selectedChildId: string) => void;
 }
 
 export function GameTutorial({
   mode,
-  childName,
+  childrenList,
+  initialChildId,
   onBack,
   onStart,
 }: GameTutorialProps) {
+  const { data: settings } = useQueryGetSettings();
+  const [stage, setStage] = useState<"session" | "tutorial" | "countdown">(
+    "session",
+  );
+  const [selectedChildId, setSelectedChildId] = useState<string>(
+    () =>
+      childrenList.find((c) => c.id === initialChildId)?.id ??
+      childrenList[0]?.id ??
+      "",
+  );
   const [step, setStep] = useState(0);
-  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [countdown, setCountdown] = useState(3);
+  const [voiceOverride, setVoiceOverride] = useState<boolean | null>(null);
+  const voiceEnabled = voiceOverride ?? settings?.voiceoverEnabled ?? true;
+  const soundEnabled = settings?.soundEnabled ?? true;
+
+  const selectedChild =
+    childrenList.find((c) => c.id === selectedChildId) ?? childrenList[0];
   const content = TUTORIAL_CONTENT[mode];
   const current = content.steps[step];
   const isLastStep = step === content.steps.length - 1;
@@ -395,15 +494,43 @@ export function GameTutorial({
   );
 
   useEffect(() => {
+    if (stage !== "tutorial") return;
     speakStep(`${current.title}. ${current.instruction}`);
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
     };
-  }, [current.title, current.instruction, speakStep]);
+  }, [stage, current.title, current.instruction, speakStep]);
 
   useEffect(() => {
+    if (stage !== "countdown") return;
+    if (soundEnabled) {
+      playChime(countdown === 1 ? 784 : 587, 150);
+    }
+    const timer = window.setTimeout(() => {
+      if (countdown <= 1) {
+        if (soundEnabled) {
+          playChime(1046, 260);
+        }
+        onStart(selectedChild?.id ?? selectedChildId);
+      } else {
+        setCountdown((prev) => prev - 1);
+      }
+    }, 850);
+    return () => window.clearTimeout(timer);
+  }, [stage, countdown, soundEnabled, onStart, selectedChild, selectedChildId]);
+
+  function beginCountdown() {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setCountdown(3);
+    setStage("countdown");
+  }
+
+  useEffect(() => {
+    if (stage !== "tutorial") return;
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "ArrowLeft" && step > 0) {
         setStep((prev) => prev - 1);
@@ -411,156 +538,261 @@ export function GameTutorial({
         if (step < content.steps.length - 1) {
           setStep((prev) => prev + 1);
         } else {
-          onStart();
+          beginCountdown();
         }
       }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [step, content.steps.length, onStart]);
+  }, [stage, step, content.steps.length]);
 
   return (
-    <div className="fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#7DD3FC] via-[#E0F2FE] to-[#ECFCCB] p-4 sm:p-6">
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[26%] rounded-t-[45%] bg-[#5BC604]" />
+    <div className="fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col items-center justify-center overflow-hidden p-4 sm:p-6">
+      <WorldBackdrop mode={mode} />
 
-      <div className="absolute left-4 right-4 top-4 z-20 flex items-center justify-between sm:left-8 sm:right-8">
+      <div className="absolute left-4 right-4 top-4 z-30 flex items-center justify-between sm:left-8 sm:right-8">
         <button
           type="button"
           onClick={onBack}
           aria-label="Kembali ke Dashboard"
-          className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-white bg-white/95 text-mamoru-ink shadow-sm transition hover:scale-105"
+          className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-white/80 bg-white/95 text-mamoru-ink shadow-md transition hover:scale-105"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setVoiceEnabled((prev) => !prev)}
-            aria-label={voiceEnabled ? "Matikan suara" : "Nyalakan suara"}
-            className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-white bg-white/95 text-mamoru-sky shadow-sm"
-          >
-            {voiceEnabled ? (
-              <Volume2 className="h-5 w-5" />
-            ) : (
-              <VolumeX className="h-5 w-5 text-slate-400" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={onStart}
-            className="rounded-2xl border-2 border-white bg-white/90 px-4 py-2 font-display text-xs font-bold text-slate-600 shadow-sm transition hover:bg-white sm:text-sm"
-          >
-            Lewati
-          </button>
-        </div>
-      </div>
-
-      <div className="relative z-20 mt-8 w-full max-w-2xl">
-        <img
-          src={dino}
-          alt="Dino Mamoru menyapa"
-          className="pointer-events-none absolute -top-[64px] right-8 hidden h-24 w-auto object-contain sm:block"
-        />
-
-        <div className="rounded-[36px] border-4 border-white bg-white/95 p-6 text-center shadow-[0_20px_50px_rgba(14,165,233,0.18)] backdrop-blur-xs sm:p-8">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span
-              className={`rounded-full px-3.5 py-1 font-display text-xs font-bold ${content.accentPill}`}
-            >
-              {content.title}
-              {childName ? ` · Halo ${childName}!` : ""}
-            </span>
-            <span className="rounded-full bg-slate-100 px-3 py-1 font-display text-xs font-bold text-slate-500">
-              Langkah {step + 1} dari {content.steps.length}
-            </span>
-          </div>
-
-          <div className="my-5 flex min-h-[195px] items-center justify-center rounded-[28px] bg-[#F8FBFF] p-4 sm:min-h-[215px]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`${mode}-${step}`}
-                initial={{ opacity: 0, scale: 0.94, y: 8 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.94, y: -8 }}
-                transition={{ duration: 0.22 }}
-              >
-                <TutorialStageVisual mode={mode} step={step} />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current.title}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-2"
-            >
-              <h2 className="font-display text-2xl font-bold text-mamoru-ink sm:text-3xl">
-                {current.title}
-              </h2>
-              <p className="mx-auto max-w-lg text-sm leading-relaxed font-semibold text-slate-700 sm:text-base">
-                {current.instruction}
-              </p>
-              <p className="text-xs font-medium text-slate-400 sm:text-sm">
-                {current.caption}
-              </p>
-            </motion.div>
-          </AnimatePresence>
-
-          <div className="mt-6 flex items-center justify-between gap-3">
+        {stage === "tutorial" && (
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              disabled={step === 0}
-              onClick={() => setStep((prev) => Math.max(0, prev - 1))}
-              className="inline-flex items-center gap-1 rounded-2xl border-2 border-slate-200 bg-white px-4 py-2.5 font-display text-sm font-bold text-slate-600 transition hover:border-slate-300 disabled:opacity-40"
+              onClick={() => setVoiceOverride(!voiceEnabled)}
+              aria-label={voiceEnabled ? "Matikan suara" : "Nyalakan suara"}
+              className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-white/80 bg-white/95 text-mamoru-sky shadow-md"
             >
-              <ChevronLeft className="h-4 w-4" />
-              <span>Kembali</span>
+              {voiceEnabled ? (
+                <Volume2 className="h-5 w-5" />
+              ) : (
+                <VolumeX className="h-5 w-5 text-slate-400" />
+              )}
             </button>
 
-            <div className="flex items-center gap-1.5">
-              {content.steps.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  aria-label={`Langkah ${idx + 1}`}
-                  onClick={() => setStep(idx)}
-                  className={`h-2.5 rounded-full transition-all ${
-                    idx === step
-                      ? "w-7 bg-mamoru-sky"
-                      : "w-2.5 bg-slate-200 hover:bg-slate-300"
-                  }`}
-                />
-              ))}
+            <button
+              type="button"
+              onClick={beginCountdown}
+              className="rounded-2xl border-2 border-white/80 bg-white/95 px-4 py-2 font-display text-xs font-bold text-slate-600 shadow-md transition hover:bg-white sm:text-sm"
+            >
+              Lewati
+            </button>
+          </div>
+        )}
+      </div>
+
+      {stage === "countdown" ? (
+        <div className="relative z-30 flex flex-col items-center text-center">
+          <motion.div
+            key={countdown}
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 1.4, opacity: 0 }}
+            transition={{ duration: 0.35 }}
+            className="flex h-40 w-40 items-center justify-center rounded-full border-8 border-white bg-mamoru-yellow font-display text-7xl font-bold text-mamoru-ink shadow-2xl"
+          >
+            {countdown}
+          </motion.div>
+          <p className="mt-5 rounded-full bg-white/95 px-6 py-2 font-display text-xl font-bold text-mamoru-ink shadow-lg">
+            Siap-siap, {selectedChild?.name ?? "Juara"}!
+          </p>
+        </div>
+      ) : stage === "session" ? (
+        <div className="relative z-30 mt-6 w-full max-w-xl">
+          <img
+            src={dino}
+            alt="Dino Mamoru menyapa"
+            className="pointer-events-none absolute -top-[64px] right-8 hidden h-24 w-auto object-contain sm:block"
+          />
+
+          <div
+            className={`rounded-[36px] border-4 bg-[#FFFDF8]/95 p-6 text-center shadow-2xl backdrop-blur-xs sm:p-8 ${content.cardBorder}`}
+          >
+            <span
+              className={`inline-block rounded-full px-4 py-1 font-display text-xs font-bold ${content.accentPill}`}
+            >
+              Cek Sesi · {content.title}
+            </span>
+            <h1 className="mt-3 font-display text-3xl font-bold text-mamoru-ink">
+              Siapa yang Akan Bermain?
+            </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Pastikan profil anak sudah benar agar bintang &amp; laporan tercatat
+              tepat.
+            </p>
+
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {childrenList.map((child) => {
+                const isSelected = child.id === selectedChild?.id;
+                return (
+                  <button
+                    key={child.id}
+                    type="button"
+                    onClick={() => setSelectedChildId(child.id)}
+                    className={`flex items-center justify-between rounded-3xl border-2 p-3.5 text-left transition ${
+                      isSelected
+                        ? "border-mamoru-sky bg-sky-50 shadow-xs"
+                        : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <MascotAvatar mascot={child.mascot} className="h-12 w-12" />
+                      <div>
+                        <p className="font-display text-base font-bold text-mamoru-ink">
+                          {child.name}
+                        </p>
+                        <p className="text-xs font-semibold text-slate-500">
+                          {child.age} Tahun · ★ {child.starsWeek}
+                        </p>
+                      </div>
+                    </div>
+                    {isSelected && (
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-mamoru-sky text-white">
+                        <Check className="h-4 w-4" />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
-            {isLastStep ? (
+            <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
               <button
                 type="button"
-                onClick={onStart}
-                className={`btn-tactile inline-flex items-center gap-1.5 rounded-2xl px-6 py-3 font-display text-sm font-bold sm:text-base ${content.ctaClass}`}
+                onClick={() => setStage("tutorial")}
+                className={`btn-tactile flex-1 inline-flex items-center justify-center gap-2 rounded-2xl py-3.5 font-display text-base font-bold ${content.ctaClass}`}
               >
-                <Play className="h-4 w-4 fill-current" />
-                <span>Ayo Mulai!</span>
+                <span>Lanjut ke Tutorial</span>
+                <ChevronRight className="h-5 w-5" />
               </button>
-            ) : (
               <button
                 type="button"
-                onClick={() => setStep((prev) => prev + 1)}
-                className="btn-tactile inline-flex items-center gap-1 rounded-2xl bg-mamoru-sky px-6 py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_#0096C7] sm:text-base"
+                onClick={beginCountdown}
+                className="rounded-2xl border-2 border-slate-200 bg-white px-5 py-3.5 font-display text-sm font-bold text-slate-600 transition hover:border-slate-300"
               >
-                <span>Lanjut</span>
-                <ChevronRight className="h-4 w-4" />
+                Langsung Main
               </button>
-            )}
+            </div>
           </div>
         </div>
-      </div>
+      ) : (
+        <div className="relative z-30 mt-8 w-full max-w-2xl">
+          <img
+            src={dino}
+            alt="Dino Mamoru menyapa"
+            className="pointer-events-none absolute -top-[64px] right-8 hidden h-24 w-auto object-contain sm:block"
+          />
+
+          <div
+            className={`rounded-[36px] border-4 bg-[#FFFDF8]/95 p-6 text-center shadow-2xl backdrop-blur-xs sm:p-8 ${content.cardBorder}`}
+          >
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span
+                className={`rounded-full px-3.5 py-1 font-display text-xs font-bold ${content.accentPill}`}
+              >
+                {content.title}
+                {selectedChild ? ` · Halo ${selectedChild.name}!` : ""}
+              </span>
+              <span className="rounded-full bg-slate-100 px-3 py-1 font-display text-xs font-bold text-slate-500">
+                Langkah {step + 1} dari {content.steps.length}
+              </span>
+            </div>
+
+            <div className="my-5 flex min-h-[190px] items-center justify-center rounded-[28px] bg-[#F8FBFF] p-4 sm:min-h-[210px]">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${mode}-${step}`}
+                  initial={{ opacity: 0, scale: 0.94, y: 8 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, y: -8 }}
+                  transition={{ duration: 0.22 }}
+                >
+                  <TutorialStageVisual mode={mode} step={step} />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={current.title}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="space-y-2"
+              >
+                <h2 className="font-display text-2xl font-bold text-mamoru-ink sm:text-3xl">
+                  {current.title}
+                </h2>
+                <p className="mx-auto max-w-lg text-sm leading-relaxed font-semibold text-slate-700 sm:text-base">
+                  {current.instruction}
+                </p>
+                <p className="text-xs font-medium text-slate-400 sm:text-sm">
+                  {current.caption}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="mt-6 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  if (step === 0) {
+                    setStage("session");
+                  } else {
+                    setStep((prev) => prev - 1);
+                  }
+                }}
+                className="inline-flex items-center gap-1 rounded-2xl border-2 border-slate-200 bg-white px-4 py-2.5 font-display text-sm font-bold text-slate-600 transition hover:border-slate-300"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                <span>Kembali</span>
+              </button>
+
+              <div className="flex items-center gap-1.5">
+                {content.steps.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    aria-label={`Langkah ${idx + 1}`}
+                    onClick={() => setStep(idx)}
+                    className={`h-2.5 rounded-full transition-all ${
+                      idx === step
+                        ? "w-7 bg-mamoru-sky"
+                        : "w-2.5 bg-slate-200 hover:bg-slate-300"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              {isLastStep ? (
+                <button
+                  type="button"
+                  onClick={beginCountdown}
+                  className={`btn-tactile inline-flex items-center gap-1.5 rounded-2xl px-6 py-3 font-display text-sm font-bold sm:text-base ${content.ctaClass}`}
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  <span>Ayo Mulai!</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setStep((prev) => prev + 1)}
+                  className="btn-tactile inline-flex items-center gap-1 rounded-2xl bg-mamoru-sky px-6 py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_#0096C7] sm:text-base"
+                >
+                  <span>Lanjut</span>
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

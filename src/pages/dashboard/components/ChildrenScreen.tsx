@@ -59,6 +59,8 @@ export function ChildrenScreen({
   const [noteInput, setNoteInput] = useState("");
   const [isSubmittingNote, setIsSubmittingNote] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [historyFilter, setHistoryFilter] = useState<"ALL" | GameMode>("ALL");
   const [editName, setEditName] = useState("");
   const [editAge, setEditAge] = useState(4);
   const [editLimit, setEditLimit] = useState(20);
@@ -490,17 +492,31 @@ export function ChildrenScreen({
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="space-y-4 rounded-[28px] border border-slate-200/80 bg-white p-6 lg:col-span-5">
-              <h4 className="font-display text-lg font-bold text-mamoru-ink">
-                Riwayat Sesi Bermain Terakhir
-              </h4>
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="font-display text-lg font-bold text-mamoru-ink">
+                  Riwayat Sesi Bermain Terakhir
+                </h4>
+                {selectedChild.sessions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHistoryFilter("ALL");
+                      setIsHistoryOpen(true);
+                    }}
+                    className="rounded-xl bg-sky-50 px-3 py-1.5 font-display text-xs font-bold text-mamoru-sky transition hover:bg-sky-100"
+                  >
+                    Lihat Semua ({selectedChild.sessions.length})
+                  </button>
+                )}
+              </div>
               {selectedChild.sessions.length === 0 ? (
                 <p className="text-xs text-slate-500">
-                  Belum ada sesi permainan tercatat. Yuk main Game 1 atau Game
-                  2!
+                  Belum ada sesi permainan tercatat. Yuk main Teaji, Feed 3
+                  Mascot, atau Color Train!
                 </p>
               ) : (
                 <div className="space-y-2.5">
-                  {selectedChild.sessions.map((session) => (
+                  {selectedChild.sessions.slice(0, 5).map((session) => (
                     <div
                       key={session.id}
                       className="flex items-center justify-between gap-2 rounded-2xl border border-slate-100 bg-slate-50 p-3.5"
@@ -511,7 +527,14 @@ export function ChildrenScreen({
                         </p>
                         <p className="text-[11px] text-slate-500">
                           Skor {session.score}/{session.maxScore} ·{" "}
-                          {session.durationSeconds} dtk
+                          {session.durationSeconds} dtk ·{" "}
+                          {new Date(session.playedAt).toLocaleDateString(
+                            "id-ID",
+                            {
+                              day: "numeric",
+                              month: "short",
+                            },
+                          )}
                         </p>
                       </div>
                       <span className="shrink-0 rounded-xl bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
@@ -583,6 +606,100 @@ export function ChildrenScreen({
             </div>
           </div>
         </div>
+
+      {isHistoryOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-[32px] bg-white p-6 shadow-2xl sm:p-7">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h3 className="font-display text-2xl font-bold text-mamoru-ink">
+                  Riwayat Bermain {selectedChild.name}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Total {selectedChild.sessions.length} sesi tercatat di
+                  database.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsHistoryOpen(false)}
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {(
+                [
+                  ["ALL", "Semua"],
+                  ["TEAJI", "Teaji"],
+                  ["FEED_MASCOT", "Feed 3 Mascot"],
+                  ["COLOR_TRAIN", "Color Train"],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setHistoryFilter(key)}
+                  className={`rounded-2xl px-3.5 py-1.5 font-display text-xs font-bold transition ${
+                    historyFilter === key
+                      ? "bg-mamoru-sky text-white shadow-2xs"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-4 flex-1 space-y-2.5 overflow-y-auto pr-1">
+              {selectedChild.sessions
+                .filter(
+                  (s) =>
+                    historyFilter === "ALL" || s.gameMode === historyFilter,
+                )
+                .map((session) => (
+                  <div
+                    key={session.id}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4"
+                  >
+                    <div>
+                      <p className="font-display text-sm font-bold text-mamoru-ink">
+                        {GAME_MODE_LABEL[session.gameMode]}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        Skor{" "}
+                        <strong className="text-slate-700">
+                          {session.score}/{session.maxScore}
+                        </strong>{" "}
+                        · Durasi {session.durationSeconds} dtk ·{" "}
+                        {new Date(session.playedAt).toLocaleString("id-ID", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-xl px-3 py-1 text-xs font-bold ${
+                        session.accuracy >= 80
+                          ? "bg-emerald-100 text-emerald-800"
+                          : session.accuracy >= 50
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-rose-100 text-rose-800"
+                      }`}
+                    >
+                      {session.accuracy}%
+                    </span>
+                  </div>
+                ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {isEditOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">

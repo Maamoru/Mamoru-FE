@@ -66,6 +66,7 @@ export interface ParentSetting {
   soundEnabled: boolean;
   voiceoverEnabled: boolean;
   parentPinEnabled: boolean;
+  parentPin: string;
 }
 
 export interface DeviceReadiness {
