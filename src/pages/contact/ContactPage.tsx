@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from "react";
+import { motion } from "framer-motion";
 import { useMutationSubmitContact } from "@/api";
 import {
   contactEmailMascot,
   contactHeroMascot,
   contactLocationMascot,
   contactSupportMascot,
+  koalaNotes,
 } from "@/assets";
 import { ErrorMessage } from "@/components/common";
 import { PublicFooter, PublicNavbar } from "@/components/layout";
@@ -43,14 +45,12 @@ export default function ContactPage() {
 
       <main className="flex-1 px-6 py-14 sm:py-20">
         <div className="mx-auto grid max-w-5xl grid-cols-1 gap-10 md:grid-cols-12">
-          <div className="space-y-6 md:col-span-5">
-            <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-[32px] border border-sky-100 bg-white p-2 shadow-xs">
-              <img
-                src={contactHeroMascot}
-                alt="Jerapah dan Dino Mamoru mengirim surat"
-                className="h-full w-full object-contain"
-              />
-            </div>
+          <div className="space-y-5 md:col-span-5">
+            <img
+              src={contactHeroMascot}
+              alt="Jerapah dan Dino Mamoru mengirim surat"
+              className="h-44 w-44 object-contain mix-blend-multiply sm:h-52 sm:w-52"
+            />
             <h1 className="font-display text-4xl font-bold leading-tight text-mamoru-blue">
               Ada Pertanyaan atau Masukan?
             </h1>
@@ -112,8 +112,15 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="md:col-span-7">
-            <div className="rounded-[32px] border-2 border-slate-100 bg-[#F8FBFF] p-7 sm:p-9">
+          <div className="md:col-span-7 md:pt-8">
+            <div className="relative rounded-[32px] border-2 border-slate-100 bg-[#F8FBFF] p-7 sm:p-9">
+              <motion.img
+                src={koalaNotes}
+                alt="Koala Mamoru siap mencatat pesan"
+                animate={{ y: [0, -4, 0] }}
+                transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+                className="pointer-events-none absolute -top-14 right-6 hidden h-24 w-auto object-contain sm:block"
+              />
               <h2 className="font-display text-2xl font-bold text-mamoru-ink">
                 Kirim Pesan Langsung
               </h2>

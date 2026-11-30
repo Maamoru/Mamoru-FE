@@ -47,7 +47,7 @@ export const MASCOT_BG_MAP: Record<MascotType, string> = {
 
 export const MASCOT_LABEL_MAP: Record<MascotType, string> = {
   GIRAFFE: "Jerapah",
-  DINO: "Buaya",
+  DINO: "Dino",
   KOALA: "Koala",
 };
 
@@ -93,7 +93,7 @@ export const DASHBOARD_GAMES: DashboardGameCard[] = [
       "bg-mamoru-grass hover:brightness-95 text-white shadow-[0_5px_0_#3E8800]",
     image: gameFeedMascot,
     description:
-      "Beri makan Jerapah, Buaya, dan Koala memakai 4 tombol warna: Merah (Daging), Biru (Air), Kuning (Pisang), dan Hijau (Daun).",
+      "Beri makan Jerapah, Dino, dan Koala memakai 4 tombol warna: Merah (Daging), Biru (Air), Kuning (Pisang), dan Hijau (Daun).",
     isAvailable: true,
     hardwareLabel: "Alat 4-Tombol Arka (MQTT)",
   },

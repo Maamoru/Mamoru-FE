@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
-import { faqHelper } from "@/assets";
+import { dino, faqHelper } from "@/assets";
 import { PublicFooter, PublicNavbar } from "@/components/layout";
 
 const FAQ_ITEMS = [
@@ -42,14 +43,12 @@ export default function FaqPage() {
       <main className="flex-1 px-6 py-14 sm:py-20">
         <div className="mx-auto max-w-3xl">
           <div className="text-center">
-            <div className="mx-auto flex h-36 w-36 items-center justify-center overflow-hidden rounded-[32px] border border-sky-100 bg-white p-2 shadow-xs">
-              <img
-                src={faqHelper}
-                alt="Koala Mamoru siap membantu pertanyaan"
-                className="h-full w-full object-contain"
-              />
-            </div>
-            <h1 className="mt-4 font-display text-4xl font-bold text-mamoru-blue">
+            <img
+              src={faqHelper}
+              alt="Koala Mamoru siap membantu pertanyaan"
+              className="mx-auto h-40 w-40 object-contain mix-blend-multiply sm:h-48 sm:w-48"
+            />
+            <h1 className="mt-2 font-display text-4xl font-bold text-mamoru-blue">
               Frequently Asked Questions
             </h1>
             <p className="mt-2 text-sm text-mamoru-ink/80 sm:text-base">
@@ -90,7 +89,14 @@ export default function FaqPage() {
             })}
           </div>
 
-          <div className="mt-10 rounded-3xl bg-mamoru-purple p-7 text-center text-white">
+          <div className="relative mt-16 rounded-3xl bg-mamoru-purple p-7 text-center text-white">
+            <motion.img
+              src={dino}
+              alt="Dino Mamoru mengintip"
+              animate={{ y: [0, -4, 0] }}
+              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              className="pointer-events-none absolute -top-14 right-6 hidden h-24 w-auto object-contain sm:block"
+            />
             <h2 className="font-display text-2xl font-bold">
               Masih punya pertanyaan lain?
             </h2>

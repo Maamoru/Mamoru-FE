@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { Sparkles } from "lucide-react";
 import { dino, giraffe, koalaJump, mascotTrio } from "@/assets";
 
 interface OnboardingWelcomeProps {
@@ -72,13 +71,9 @@ export function OnboardingWelcome({
   return (
     <div className="pt-6">
       <div className="overflow-hidden rounded-[32px] border-2 border-sky-100 bg-white shadow-[0_12px_36px_rgba(14,165,233,0.08)] lg:grid lg:grid-cols-12">
-        <div className="relative flex flex-col justify-between bg-gradient-to-b from-[#E0F4FF] via-[#F0F9FF] to-[#ECFCCB] p-7 sm:p-8 lg:col-span-5">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1 text-xs font-bold text-mamoru-sky shadow-2xs">
-              <Sparkles className="h-3.5 w-3.5 text-mamoru-yellow" />
-              Langkah Awal Mamoru
-            </span>
-            <h2 className="mt-4 font-display text-2xl font-bold leading-snug text-mamoru-ink sm:text-3xl">
+        <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#E0F4FF] via-[#F0F9FF] to-[#F4FBE8] lg:col-span-5">
+          <div className="relative z-10 p-7 pb-4 sm:p-8 sm:pb-4">
+            <h2 className="font-display text-2xl font-bold leading-snug text-mamoru-ink sm:text-3xl">
               Siapkan Profil Pendamping &amp; Anak Pertama
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -108,11 +103,12 @@ export function OnboardingWelcome({
             </div>
           </div>
 
-          <div className="mt-6 flex justify-center">
+          <div className="relative mt-2 flex justify-center pt-4">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 rounded-t-[100%] bg-[#5BC604]" />
             <img
               src={mascotTrio}
               alt="Maskot Jerapah, Koala, dan Dino Mamoru"
-              className="h-44 w-auto object-contain drop-shadow-sm sm:h-52"
+              className="relative z-10 block h-48 w-auto object-contain object-bottom sm:h-52"
             />
           </div>
         </div>
@@ -212,11 +208,15 @@ export function OnboardingWelcome({
                         : "border-slate-200 bg-white hover:border-slate-300"
                     }`}
                   >
-                    <img
-                      src={choice.image}
-                      alt={choice.label}
-                      className="h-16 w-16 object-contain"
-                    />
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/90 p-1.5 shadow-2xs">
+                      <img
+                        src={choice.image}
+                        alt={choice.label}
+                        className={`h-full w-full object-contain ${
+                          choice.id === "DINO" ? "scale-110" : ""
+                        }`}
+                      />
+                    </div>
                     <span className="mt-1.5 font-display text-sm font-bold text-mamoru-ink">
                       {choice.label}
                     </span>

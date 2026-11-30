@@ -5,6 +5,7 @@ import {
   aboutModularIot,
   aboutParentInsight,
   aboutVisionMascot,
+  dino,
 } from "@/assets";
 import { PublicFooter, PublicNavbar } from "@/components/layout";
 
@@ -49,13 +50,11 @@ export default function AboutPage() {
               transition={{ duration: 0.45 }}
               className="space-y-4"
             >
-              <div className="mx-auto flex h-40 w-40 items-center justify-center overflow-hidden rounded-[32px] border border-sky-100 bg-white p-2 shadow-xs">
-                <img
-                  src={aboutVisionMascot}
-                  alt="Trio maskot Mamoru menatap bintang visi"
-                  className="h-full w-full object-contain"
-                />
-              </div>
+              <img
+                src={aboutVisionMascot}
+                alt="Trio maskot Mamoru menatap bintang visi"
+                className="mx-auto h-44 w-44 object-contain mix-blend-multiply sm:h-52 sm:w-52"
+              />
               <h1 className="font-display text-4xl font-bold leading-tight text-mamoru-blue sm:text-5xl">
                 Visi &amp; Misi Kami untuk Tumbuh Kembang Anak Usia Dini
               </h1>
@@ -68,8 +67,15 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="px-6 py-12">
-          <div className="mx-auto max-w-4xl rounded-[32px] bg-gradient-to-r from-mamoru-sky to-mamoru-blue p-8 text-center text-white shadow-md sm:p-12">
+        <section className="px-6 pb-12 pt-16">
+          <div className="relative mx-auto max-w-4xl rounded-[32px] bg-gradient-to-r from-mamoru-sky to-mamoru-blue p-8 text-center text-white shadow-md sm:p-12">
+            <motion.img
+              src={dino}
+              alt="Dino Mamoru mengintip ceria"
+              animate={{ y: [0, -4, 0] }}
+              transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+              className="pointer-events-none absolute -top-14 right-6 hidden h-24 w-auto object-contain sm:block"
+            />
             <p className="text-xs font-bold uppercase tracking-widest text-white/80">
               Visi Kami
             </p>
