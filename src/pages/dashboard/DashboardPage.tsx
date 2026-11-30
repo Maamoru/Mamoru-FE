@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Lock, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   useMutationAddObservationNote,
@@ -13,7 +13,7 @@ import {
   useQueryGetSession,
   useQueryGetSettings,
 } from "@/api";
-import { logoFull, mascotWarning } from "@/assets";
+import { logoFull, mascotPin, mascotWarning } from "@/assets";
 import type { ChildProfile, GameMode, LeaderboardPeriod } from "@/types";
 import {
   AddChildModal,
@@ -522,10 +522,12 @@ export default function DashboardPage() {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-mamoru-purple">
-              <Lock className="h-7 w-7" />
-            </div>
-            <h3 className="mt-4 font-display text-2xl font-bold text-mamoru-ink">
+            <img
+              src={mascotPin}
+              alt="PIN Orang Tua"
+              className="mx-auto -mt-2 h-28 w-28 object-contain drop-shadow-sm"
+            />
+            <h3 className="mt-2 font-display text-2xl font-bold text-mamoru-ink">
               Masukkan PIN Orang Tua
             </h3>
             <p className="mt-1 text-xs text-slate-500">
