@@ -17,20 +17,20 @@ import {
   useQueryGetSettings,
 } from "@/api";
 import {
+  feedDinoEating,
+  feedDinoHungry,
+  feedDinoIdle,
   feedDinerBg,
+  feedGiraffeEating,
+  feedGiraffeHungry,
+  feedGiraffeIdle,
+  feedKoalaEating,
+  feedKoalaHungry,
+  feedKoalaIdle,
   feedPlate,
   teajiDinoAngry,
-  teajiDinoHappy,
-  teajiDinoIdle,
-  teajiDinoWatching,
   teajiGiraffeAngry,
-  teajiGiraffeHappy,
-  teajiGiraffeIdle,
-  teajiGiraffeWatching,
   teajiKoalaAngry,
-  teajiKoalaHappy,
-  teajiKoalaIdle,
-  teajiKoalaWatching,
 } from "@/assets";
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
@@ -40,11 +40,9 @@ import { FOOD_BUTTONS } from "../dashboard/config";
 import { GameSessionControls } from "./components";
 
 type FoodId = (typeof FOOD_BUTTONS)[number]["id"];
-type DinerMood = "idle" | "watching" | "happy" | "angry";
-type SeatSide = "left" | "right";
+type DinerMood = "idle" | "hungry" | "eating" | "angry";
 
 interface FeedRequest {
-  seat: SeatSide;
   mascot: MascotType;
   food: FoodId;
 }
@@ -55,37 +53,33 @@ const VALID_FOODS: Record<MascotType, FoodId[]> = {
   KOALA: ["LEAF", "BANANA", "WATER"],
 };
 
-const ROUND_PAIRS: Array<[MascotType, MascotType]> = [
-  ["DINO", "KOALA"],
-  ["KOALA", "GIRAFFE"],
-  ["GIRAFFE", "DINO"],
-];
+const DINING_SEATS: MascotType[] = ["GIRAFFE", "DINO", "KOALA"];
 
 const MASCOT_SPRITES: Record<MascotType, Record<DinerMood, string>> = {
+  GIRAFFE: {
+    idle: feedGiraffeIdle,
+    hungry: feedGiraffeHungry,
+    eating: feedGiraffeEating,
+    angry: teajiGiraffeAngry,
+  },
   DINO: {
-    idle: teajiDinoIdle,
-    watching: teajiDinoWatching,
-    happy: teajiDinoHappy,
+    idle: feedDinoIdle,
+    hungry: feedDinoHungry,
+    eating: feedDinoEating,
     angry: teajiDinoAngry,
   },
   KOALA: {
-    idle: teajiKoalaIdle,
-    watching: teajiKoalaWatching,
-    happy: teajiKoalaHappy,
+    idle: feedKoalaIdle,
+    hungry: feedKoalaHungry,
+    eating: feedKoalaEating,
     angry: teajiKoalaAngry,
-  },
-  GIRAFFE: {
-    idle: teajiGiraffeIdle,
-    watching: teajiGiraffeWatching,
-    happy: teajiGiraffeHappy,
-    angry: teajiGiraffeAngry,
   },
 };
 
 const MASCOT_NAMES: Record<MascotType, string> = {
+  GIRAFFE: "Jerapah",
   DINO: "Dino",
   KOALA: "Koala",
-  GIRAFFE: "Jerapah",
 };
 
 const COLOR_BADGE_MAP: Record<FoodId, { label: string; badgeClass: string }> = {
@@ -112,33 +106,32 @@ const REQUESTS_PER_ROUND = 5;
 const SECONDS_PER_ROUND = 20;
 
 const TUTORIAL_REQUEST: FeedRequest = {
-  seat: "left",
   mascot: "DINO",
   food: "MEAT",
 };
 
 const TUTORIAL_STEPS = [
   {
-    title: "Lihat Maskot yang Lapar!",
-    text: "Dua maskot duduk bersama di restoran. Lihat awan di atas Dino — dia minta Daging (Tombol Merah)!",
+    title: "Lihat Siapa yang Buka Mulut!",
+    text: "Ketiga maskot duduk di meja makan. Dino lagi lapar pegang sendok-garpu dan minta Daging (Tombol Merah)!",
   },
   {
     title: "Tekan Tombol Warna yang Sama",
     text: "Tekan Tombol Merah di perangkat atau meja makan untuk menyajikan Daging ke piring Dino!",
   },
   {
-    title: "Sajikan Cepat & Tepat!",
-    text: "Jika makanan cocok, piring terisi dan dapat +4 poin! Kalau salah, maskot bisa ngambek dan poin -4.",
+    title: "Suapi Tepat Sebelum Waktu Habis!",
+    text: "Jika benar, makanan langsung mendarat di piring dan dapat +4 poin! Kalau salah, maskot ngambek dan -4 poin.",
   },
 ];
 
-function generateRoundRequests(pair: [MascotType, MascotType]): FeedRequest[] {
-  return Array.from({ length: REQUESTS_PER_ROUND }, (_, idx) => {
-    const seat: SeatSide = idx % 2 === 0 ? "left" : "right";
-    const mascot = seat === "left" ? pair[0] : pair[1];
+function generateRoundRequests(): FeedRequest[] {
+  return Array.from({ length: REQUESTS_PER_ROUND }, () => {
+    const mascot =
+      DINING_SEATS[Math.floor(Math.random() * DINING_SEATS.length)];
     const foods = VALID_FOODS[mascot];
     const food = foods[Math.floor(Math.random() * foods.length)];
-    return { seat, mascot, food };
+    return { mascot, food };
   });
 }
 
@@ -196,16 +189,16 @@ export default function FeedMascotPlayPage() {
 
   const [roundNumber, setRoundNumber] = useState(1);
   const [requests, setRequests] = useState<FeedRequest[]>(() =>
-    generateRoundRequests(ROUND_PAIRS[0]),
+    generateRoundRequests(),
   );
   const [requestIndex, setRequestIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(SECONDS_PER_ROUND);
   const [score, setScore] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [attemptCount, setAttemptCount] = useState(0);
-  const [seatReaction, setSeatReaction] = useState<{
-    seat: SeatSide;
-    kind: "happy" | "angry";
+  const [reaction, setReaction] = useState<{
+    mascot: MascotType;
+    kind: "eating" | "angry";
     servedFood?: FoodId;
     text: string;
   } | null>(null);
@@ -219,9 +212,6 @@ export default function FeedMascotPlayPage() {
 
   const isPlaying = phase === "playing";
   const isTutorial = phase === "tutorial";
-  const activePair = isTutorial
-    ? ROUND_PAIRS[0]
-    : ROUND_PAIRS[(roundNumber - 1) % ROUND_PAIRS.length];
   const currentRequest = isTutorial
     ? TUTORIAL_REQUEST
     : requests[requestIndex];
@@ -266,7 +256,7 @@ export default function FeedMascotPlayPage() {
           setPhase("countdown");
         } else {
           setTutorialStep(0);
-          setSeatReaction(null);
+          setReaction(null);
           setPhase("tutorial");
         }
       }, 650);
@@ -277,7 +267,7 @@ export default function FeedMascotPlayPage() {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
-    setSeatReaction(null);
+    setReaction(null);
     setCountdown(3);
     setPhase("countdown");
   }
@@ -286,13 +276,13 @@ export default function FeedMascotPlayPage() {
     finishedRef.current = false;
     startedAtRef.current = Date.now();
     setRoundNumber(1);
-    setRequests(generateRoundRequests(ROUND_PAIRS[0]));
+    setRequests(generateRoundRequests());
     setRequestIndex(0);
     setTimeLeft(SECONDS_PER_ROUND);
     setScore(0);
     setCorrectCount(0);
     setAttemptCount(0);
-    setSeatReaction(null);
+    setReaction(null);
     setDemoWrongDone(false);
     setCountdown(3);
     setPhase("countdown");
@@ -315,14 +305,14 @@ export default function FeedMascotPlayPage() {
     }
 
     if (tutorialStep === 2) {
-      setSeatReaction({
-        seat: "left",
-        kind: "happy",
+      setReaction({
+        mascot: "DINO",
+        kind: "eating",
         servedFood: "MEAT",
         text: "Yummy! +4 Poin",
       });
     } else {
-      setSeatReaction(null);
+      setReaction(null);
     }
 
     return () => {
@@ -344,7 +334,7 @@ export default function FeedMascotPlayPage() {
         }
         finishedRef.current = false;
         startedAtRef.current = Date.now();
-        setSeatReaction(null);
+        setReaction(null);
         setPhase("playing");
       } else {
         setCountdown((prev) => prev - 1);
@@ -383,7 +373,7 @@ export default function FeedMascotPlayPage() {
 
   const handleSelectFood = useCallback(
     (foodId: FoodId) => {
-      if (!isPlaying || isPaused || seatReaction) return;
+      if (!isPlaying || isPaused || reaction) return;
 
       const nextAttempts = attemptCount + 1;
       setAttemptCount(nextAttempts);
@@ -393,9 +383,9 @@ export default function FeedMascotPlayPage() {
         const nextCorrect = correctCount + 1;
         setScore(nextScore);
         setCorrectCount(nextCorrect);
-        setSeatReaction({
-          seat: currentRequest.seat,
-          kind: "happy",
+        setReaction({
+          mascot: currentRequest.mascot,
+          kind: "eating",
           servedFood: foodId,
           text: "Yummy! +4 Poin",
         });
@@ -408,32 +398,27 @@ export default function FeedMascotPlayPage() {
           if (roundNumber >= TOTAL_ROUNDS) {
             window.setTimeout(
               () => finishGame(nextScore, nextCorrect, nextAttempts),
-              650,
+              680,
             );
           } else {
             window.setTimeout(() => {
-              const nextRound = roundNumber + 1;
-              setRoundNumber(nextRound);
-              setRequests(
-                generateRoundRequests(
-                  ROUND_PAIRS[(nextRound - 1) % ROUND_PAIRS.length],
-                ),
-              );
+              setRoundNumber((prev) => prev + 1);
+              setRequests(generateRoundRequests());
               setRequestIndex(0);
               setTimeLeft((prev) => prev + SECONDS_PER_ROUND);
-              setSeatReaction(null);
-            }, 750);
+              setReaction(null);
+            }, 780);
           }
         } else {
           window.setTimeout(() => {
             setRequestIndex((prev) => prev + 1);
-            setSeatReaction(null);
-          }, 620);
+            setReaction(null);
+          }, 680);
         }
       } else {
-        setScore((prev) => Math.max(0, prev - 4));
-        setSeatReaction({
-          seat: currentRequest.seat,
+        setScore((prev) => prev - 4);
+        setReaction({
+          mascot: currentRequest.mascot,
           kind: "angry",
           text: "Bukan itu! -4",
         });
@@ -441,14 +426,14 @@ export default function FeedMascotPlayPage() {
           playTone(280, 200);
         }
         window.setTimeout(() => {
-          setSeatReaction(null);
-        }, 700);
+          setReaction(null);
+        }, 720);
       }
     },
     [
       isPlaying,
       isPaused,
-      seatReaction,
+      reaction,
       attemptCount,
       currentRequest,
       score,
@@ -478,7 +463,7 @@ export default function FeedMascotPlayPage() {
   );
 
   useEffect(() => {
-    if (!isPlaying || !isAutoDemo || isPaused || seatReaction) return;
+    if (!isPlaying || !isAutoDemo || isPaused || reaction) return;
     const autoTimer = window.setTimeout(() => {
       if (roundNumber === 1 && requestIndex === 2 && !demoWrongDone) {
         setDemoWrongDone(true);
@@ -493,7 +478,7 @@ export default function FeedMascotPlayPage() {
     isPlaying,
     isAutoDemo,
     isPaused,
-    seatReaction,
+    reaction,
     roundNumber,
     requestIndex,
     demoWrongDone,
@@ -520,12 +505,12 @@ export default function FeedMascotPlayPage() {
     return <LoadingSpinner />;
   }
 
-  function getSeatMood(seat: SeatSide): DinerMood {
-    if (seatReaction?.seat === seat) {
-      return seatReaction.kind;
+  function getMascotMood(mascot: MascotType): DinerMood {
+    if (reaction?.mascot === mascot) {
+      return reaction.kind;
     }
-    if (currentRequest.seat === seat) {
-      return "watching";
+    if (currentRequest.mascot === mascot) {
+      return "hungry";
     }
     return "idle";
   }
@@ -553,7 +538,7 @@ export default function FeedMascotPlayPage() {
         onConfirmExit={() => navigate("/dashboard")}
         childName={child?.name}
         gameTitle="Feed 3 Mascot"
-        scoreLabel={`${score} / 60`}
+        scoreLabel={`${Math.max(0, score)} / 60`}
         timeLeft={timeLeft}
       />
 
@@ -568,9 +553,9 @@ export default function FeedMascotPlayPage() {
                 key={idx}
                 className={`h-3 w-3 rounded-full border border-slate-300 transition ${
                   idx < requestIndex
-                    ? "bg-mamoru-grass border-emerald-500"
+                    ? "border-emerald-500 bg-mamoru-grass"
                     : idx === requestIndex
-                      ? "scale-125 bg-mamoru-yellow border-amber-500"
+                      ? "scale-125 border-amber-500 bg-mamoru-yellow"
                       : "bg-slate-200"
                 }`}
               />
@@ -594,7 +579,7 @@ export default function FeedMascotPlayPage() {
           <div className="flex items-center gap-1.5 rounded-2xl border-4 border-white bg-mamoru-yellow px-3.5 py-1.5 text-mamoru-ink shadow-md">
             <Star className="h-4 w-4 fill-current" />
             <span className="font-display text-lg font-bold leading-none">
-              {score}
+              {Math.max(0, score)}
             </span>
           </div>
         </div>
@@ -628,7 +613,7 @@ export default function FeedMascotPlayPage() {
         <div className="relative z-40 flex flex-1 items-center justify-center p-4 sm:p-6">
           <div className="w-full max-w-xl rounded-[36px] border-4 border-emerald-200 bg-[#FFFDF8] p-6 text-center shadow-2xl sm:p-8">
             <span className="inline-block rounded-full bg-emerald-100 px-4 py-1 font-display text-xs font-bold text-emerald-800">
-              Cek Sesi · Restoran Maskot
+              Cek Sesi · Restoran 3 Maskot
             </span>
             <h1 className="mt-3 font-display text-3xl font-bold text-mamoru-ink">
               Siapa yang Akan Bermain?
@@ -697,7 +682,7 @@ export default function FeedMascotPlayPage() {
         <div className="relative z-40 flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-sm rounded-[36px] border-4 border-emerald-200 bg-[#FFFDF8] p-8 text-center shadow-2xl">
             <img
-              src={deviceReady ? teajiKoalaHappy : teajiKoalaWatching}
+              src={deviceReady ? feedKoalaEating : feedKoalaHungry}
               alt={deviceReady ? "Perangkat siap" : "Menghubungkan perangkat"}
               className={`mx-auto h-28 w-28 object-contain drop-shadow-sm ${
                 deviceReady ? "" : "animate-pulse"
@@ -710,7 +695,7 @@ export default function FeedMascotPlayPage() {
             </h2>
             <p className="mt-1.5 text-sm text-slate-500">
               {deviceReady
-                ? `Halo ${child?.name ?? "Juara"}, maskot sudah duduk di meja makan!`
+                ? `Halo ${child?.name ?? "Juara"}, 3 maskot sudah duduk siap makan!`
                 : "Menyiapkan koneksi tombol warna Mamoru."}
             </p>
           </div>
@@ -729,7 +714,7 @@ export default function FeedMascotPlayPage() {
             {countdown}
           </motion.div>
           <p className="mt-5 rounded-full bg-white px-6 py-2 font-display text-xl font-bold text-mamoru-ink shadow-lg">
-            Siap-siap melayani, {child?.name ?? "Juara"}!
+            Siap-siap menyuapi, {child?.name ?? "Juara"}!
           </p>
         </div>
       )}
@@ -738,7 +723,7 @@ export default function FeedMascotPlayPage() {
         <div className="relative z-40 flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-md rounded-[36px] border-4 border-emerald-200 bg-[#FFFDF8] p-8 text-center shadow-2xl">
             <img
-              src={score >= 36 ? teajiKoalaHappy : teajiDinoAngry}
+              src={score >= 36 ? feedDinoEating : teajiDinoAngry}
               alt={score >= 36 ? "Kenyang dan senang!" : "Ayo coba lagi!"}
               className="mx-auto h-32 w-32 object-contain drop-shadow-sm"
             />
@@ -779,7 +764,7 @@ export default function FeedMascotPlayPage() {
                   ? "right-4 top-16 sm:right-12"
                   : tutorialStep === 1
                     ? "left-1/2 bottom-[148px] -translate-x-1/2 sm:bottom-[162px]"
-                    : "right-4 top-16 sm:right-12"
+                    : "left-4 top-16 sm:left-12"
               }`}
             >
               <motion.div
@@ -823,56 +808,55 @@ export default function FeedMascotPlayPage() {
             </div>
           )}
 
-          <div className="relative mx-auto flex w-full max-w-5xl flex-1 items-end justify-around px-4 sm:px-10">
-            {(["left", "right"] as SeatSide[]).map((seat, idx) => {
-              const mascotKey = activePair[idx];
-              const mood = getSeatMood(seat);
-              const isOrdering = currentRequest.seat === seat;
+          <div className="relative mx-auto grid w-full max-w-6xl flex-1 grid-cols-3 items-end gap-2 px-2 sm:gap-6 sm:px-8">
+            {DINING_SEATS.map((mascotKey) => {
+              const mood = getMascotMood(mascotKey);
+              const isOrdering = currentRequest.mascot === mascotKey;
               const servedFoodMeta =
-                seatReaction?.seat === seat && seatReaction.servedFood
-                  ? FOOD_BUTTONS.find((b) => b.id === seatReaction.servedFood)
+                reaction?.mascot === mascotKey && reaction.servedFood
+                  ? FOOD_BUTTONS.find((b) => b.id === reaction.servedFood)
                   : null;
 
               return (
                 <div
-                  key={`${roundNumber}-${seat}`}
+                  key={mascotKey}
                   className="relative flex flex-col items-center"
                 >
-                  <div className="mb-2 flex min-h-[88px] items-end justify-center">
+                  <div className="mb-1.5 flex min-h-[82px] items-end justify-center">
                     <AnimatePresence mode="wait">
                       {isOrdering && targetFoodMeta && (
                         <motion.div
-                          key={`order-${roundNumber}-${requestIndex}-${seatReaction?.kind ?? "ask"}`}
+                          key={`order-${roundNumber}-${requestIndex}-${reaction?.kind ?? "ask"}`}
                           initial={{ opacity: 0, y: 10, scale: 0.9 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           exit={{ opacity: 0, y: -6, scale: 0.9 }}
                           transition={{ duration: 0.22 }}
-                          className="relative flex items-center gap-2.5 rounded-[28px] border-4 border-[#6B4226] bg-white px-4 py-2 shadow-xl"
+                          className="relative flex items-center gap-2 rounded-[26px] border-4 border-[#6B4226] bg-white px-3.5 py-2 shadow-xl sm:px-4"
                         >
-                          {seatReaction?.seat === seat ? (
+                          {reaction?.mascot === mascotKey ? (
                             <p
-                              className={`font-display text-lg font-bold sm:text-xl ${
-                                seatReaction.kind === "happy"
+                              className={`font-display text-base font-bold sm:text-xl ${
+                                reaction.kind === "eating"
                                   ? "text-mamoru-grass"
                                   : "text-rose-500"
                               }`}
                             >
-                              {seatReaction.text}
+                              {reaction.text}
                             </p>
                           ) : (
                             <>
                               <img
                                 src={targetFoodMeta.image}
                                 alt={targetFoodMeta.label}
-                                className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"
+                                className="h-10 w-10 shrink-0 object-contain sm:h-13 sm:w-13"
                               />
                               <div className="text-left">
                                 <span
-                                  className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${targetBadge.badgeClass}`}
+                                  className={`inline-block rounded-full border px-2 py-0.5 text-[9px] font-bold sm:text-[10px] ${targetBadge.badgeClass}`}
                                 >
                                   {targetBadge.label}
                                 </span>
-                                <p className="mt-0.5 font-display text-base font-bold text-mamoru-ink sm:text-lg">
+                                <p className="mt-0.5 font-display text-sm font-bold text-mamoru-ink sm:text-lg">
                                   {MASCOT_NAMES[mascotKey]} mau{" "}
                                   {targetFoodMeta.label}!
                                 </p>
@@ -890,15 +874,15 @@ export default function FeedMascotPlayPage() {
                     alt={`${MASCOT_NAMES[mascotKey]} ${mood}`}
                     animate={{
                       x: mood === "angry" ? [0, -8, 8, -6, 6, 0] : 0,
-                      y: mood === "happy" ? [0, -12, 0] : 0,
+                      y: mood === "eating" ? [0, -10, 0] : 0,
                     }}
                     transition={{ duration: 0.35 }}
-                    className={`relative z-20 -mb-2 h-52 w-52 object-contain object-bottom drop-shadow-[0_10px_18px_rgba(45,22,8,0.28)] sm:-mb-3 sm:h-72 sm:w-72 lg:h-[330px] lg:w-[330px] ${
-                      seat === "right" ? "-scale-x-100" : ""
+                    className={`relative z-20 -mb-2 h-44 w-44 object-contain object-bottom drop-shadow-[0_10px_18px_rgba(45,22,8,0.24)] transition-opacity sm:-mb-3 sm:h-64 sm:w-64 lg:h-[310px] lg:w-[310px] ${
+                      isOrdering ? "opacity-100" : "opacity-95"
                     }`}
                   />
 
-                  <div className="relative z-30 -mb-8 flex h-16 w-40 items-center justify-center sm:-mb-9 sm:h-20 sm:w-48">
+                  <div className="pointer-events-none absolute -bottom-11 left-1/2 z-30 flex h-14 w-32 -translate-x-1/2 items-center justify-center sm:-bottom-12 sm:h-16 sm:w-44">
                     <img
                       src={feedPlate}
                       alt="Piring makan"
@@ -914,7 +898,7 @@ export default function FeedMascotPlayPage() {
                           animate={{ y: -8, scale: 1, opacity: 1 }}
                           exit={{ scale: 0.7, opacity: 0 }}
                           transition={{ duration: 0.25 }}
-                          className="pointer-events-none absolute h-14 w-14 object-contain drop-shadow-md sm:h-16 sm:w-16"
+                          className="absolute h-12 w-12 object-contain drop-shadow-md sm:h-16 sm:w-16"
                         />
                       )}
                     </AnimatePresence>
@@ -925,7 +909,7 @@ export default function FeedMascotPlayPage() {
           </div>
 
           <div className="relative z-20">
-            <div className="h-12 border-t-[5px] border-[#F6D6A8] bg-gradient-to-b from-[#D59B62] via-[#BA7F48] to-[#9E6533] shadow-[0_-6px_18px_rgba(45,22,8,0.22)] sm:h-14" />
+            <div className="h-14 border-t-[5px] border-[#F6D6A8] bg-gradient-to-b from-[#D59B62] via-[#BA7F48] to-[#9E6533] shadow-[0_-6px_18px_rgba(45,22,8,0.22)] sm:h-16" />
             <div
               className="border-t-[4px] border-[#6E401C] px-3 py-3 shadow-[0_-4px_18px_rgba(0,0,0,0.3)] sm:px-6 sm:py-3.5"
               style={{
