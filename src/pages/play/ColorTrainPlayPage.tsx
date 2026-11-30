@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Bot, RotateCcw, Star } from "lucide-react";
+import { ArrowLeft, Play, RotateCcw, Star } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useMutationRecordGameSession, useQueryGetChildren } from "@/api";
 import {
   ballBlue,
   ballGreen,
   ballRed,
+  gameColorTrain,
   trainDino,
   trainGiraffe,
   trainKoala,
@@ -113,6 +114,7 @@ export default function ColorTrainPlayPage() {
   const child =
     childrenList.find((item) => item.id === childId) ?? childrenList[0] ?? null;
 
+  const [hasStarted, setHasStarted] = useState(false);
   const [pool, setPool] = useState<BallPool>(() => ({ ...INITIAL_POOL }));
   const [trainIndex, setTrainIndex] = useState(0);
   const [wagons, setWagons] = useState<WagonSlot[]>(() =>
@@ -197,6 +199,12 @@ export default function ColorTrainPlayPage() {
     [trainIndex, finishGame],
   );
 
+  function handleStartGame() {
+    finishedRef.current = false;
+    startedAtRef.current = Date.now();
+    setHasStarted(true);
+  }
+
   function handleRestart() {
     finishedRef.current = false;
     startedAtRef.current = Date.now();
@@ -212,10 +220,11 @@ export default function ColorTrainPlayPage() {
     setAttemptCount(0);
     setIsTransitioning(false);
     setIsFinished(false);
+    setHasStarted(true);
   }
 
   useEffect(() => {
-    if (isFinished || isTransitioning) return;
+    if (!hasStarted || isFinished || isTransitioning) return;
     const timer = window.setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -226,13 +235,14 @@ export default function ColorTrainPlayPage() {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [isFinished, isTransitioning]);
+  }, [hasStarted, isFinished, isTransitioning]);
 
   useEffect(() => {
-    if (timeLeft === 0 && !isFinished && !isTransitioning) {
+    if (hasStarted && timeLeft === 0 && !isFinished && !isTransitioning) {
       advanceToNextTrain(score, correctCount, attemptCount, false);
     }
   }, [
+    hasStarted,
     timeLeft,
     isFinished,
     isTransitioning,
@@ -244,7 +254,7 @@ export default function ColorTrainPlayPage() {
 
   const handleDropBall = useCallback(
     (color: BallColor) => {
-      if (isFinished || poolRef.current[color] <= 0) return;
+      if (!hasStarted || isFinished || poolRef.current[color] <= 0) return;
 
       const nextPool: BallPool = {
         ...poolRef.current,
@@ -284,6 +294,7 @@ export default function ColorTrainPlayPage() {
       }
     },
     [
+      hasStarted,
       isFinished,
       isTransitioning,
       currentWagon,
@@ -298,6 +309,7 @@ export default function ColorTrainPlayPage() {
 
   useEffect(() => {
     if (
+      !hasStarted ||
       !isAutoDemo ||
       isFinished ||
       isTransitioning ||
@@ -310,14 +322,21 @@ export default function ColorTrainPlayPage() {
       handleDropBall(currentWagon.targetColor);
     }, 950);
     return () => window.clearTimeout(timer);
-  }, [isAutoDemo, isFinished, isTransitioning, currentWagon, handleDropBall]);
+  }, [
+    hasStarted,
+    isAutoDemo,
+    isFinished,
+    isTransitioning,
+    currentWagon,
+    handleDropBall,
+  ]);
 
   const handleHardwareEvent = useCallback(
     (event: {
       button: "RED" | "BLUE" | "YELLOW" | "GREEN";
       action: "PRESS" | "RELEASE";
     }) => {
-      if (isFinished || event.action !== "PRESS") return;
+      if (!hasStarted || isFinished || event.action !== "PRESS") return;
       if (
         event.button === "RED" ||
         event.button === "GREEN" ||
@@ -327,14 +346,14 @@ export default function ColorTrainPlayPage() {
         handleDropBall(event.button);
       }
     },
-    [handleDropBall, isFinished],
+    [hasStarted, handleDropBall, isFinished],
   );
 
-  useHardwareButtonEvents(!isFinished, handleHardwareEvent);
+  useHardwareButtonEvents(hasStarted && !isFinished, handleHardwareEvent);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (isFinished) return;
+      if (!hasStarted || isFinished) return;
       const matched = BALL_OPTIONS.find((item) => item.keyHint === event.key);
       if (matched) {
         setIsAutoDemo(false);
@@ -343,7 +362,7 @@ export default function ColorTrainPlayPage() {
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleDropBall, isFinished]);
+  }, [hasStarted, handleDropBall, isFinished]);
 
   if (isLoading) {
     return <LoadingSpinner />;
@@ -377,31 +396,62 @@ export default function ColorTrainPlayPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setIsAutoDemo((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-2xl border-2 px-3.5 py-2 font-display text-xs font-bold shadow-sm transition ${
-              isAutoDemo
-                ? "border-purple-700 bg-mamoru-purple text-white"
-                : "border-white bg-white/90 text-mamoru-ink"
-            }`}
-          >
-            <Bot className="h-4 w-4" />
-            <span>{isAutoDemo ? "Auto" : "Manual"}</span>
-          </button>
-
-          <div className="rounded-2xl border-4 border-white bg-mamoru-yellow px-4 py-1.5 text-mamoru-ink shadow-md">
-            <span className="flex items-center gap-1.5 font-display text-lg font-bold">
-              <Star className="h-4 w-4 fill-current" />
-              {score} / 150
-            </span>
-          </div>
+        <div className="rounded-2xl border-4 border-white bg-mamoru-yellow px-4 py-1.5 text-mamoru-ink shadow-md">
+          <span className="flex items-center gap-1.5 font-display text-lg font-bold">
+            <Star className="h-4 w-4 fill-current" />
+            {score} / 150
+          </span>
         </div>
       </div>
 
-      {isFinished ? (
-        <div className="relative z-30 flex flex-1 items-center justify-center p-6">
+      {!hasStarted ? (
+        <div className="relative z-40 flex flex-1 items-center justify-center p-6">
+          <div className="w-full max-w-lg rounded-[36px] border-4 border-white bg-white p-7 text-center shadow-2xl sm:p-9">
+            <img
+              src={gameColorTrain}
+              alt="Color Train"
+              className="mx-auto h-28 w-28 object-contain"
+            />
+            <h1 className="mt-3 font-display text-3xl font-bold text-mamoru-ink">
+              Cara Bermain Color Train
+            </h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Muat bola warna yang tepat ke 5 gerbong di setiap kereta!
+            </p>
+
+            <div className="mt-5 space-y-2.5 text-left text-sm font-semibold text-slate-700">
+              <div className="flex items-center gap-3 rounded-2xl bg-purple-50 p-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mamoru-purple font-display font-bold text-white">
+                  1
+                </span>
+                <span>Kereta Jerapah, Dino, dan Koala masuk satu per satu dari kanan.</span>
+              </div>
+              <div className="flex items-center gap-3 rounded-2xl bg-amber-50 p-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mamoru-yellow font-display font-bold text-mamoru-ink">
+                  2
+                </span>
+                <span>Masukkan bola Merah, Hijau, atau Biru sesuai tanda warna gerbong aktif.</span>
+              </div>
+              <div className="flex items-center gap-3 rounded-2xl bg-emerald-50 p-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mamoru-grass font-display font-bold text-white">
+                  3
+                </span>
+                <span>Benar +10 poin, salah -5 poin. Tersedia 15 bola (5 tiap warna) untuk 3 kereta!</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleStartGame}
+              className="btn-tactile mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-mamoru-purple py-3.5 font-display text-lg font-bold text-white shadow-[0_5px_0_#7B2CBF]"
+            >
+              <Play className="h-5 w-5 fill-current" />
+              <span>Mulai Bermain</span>
+            </button>
+          </div>
+        </div>
+      ) : isFinished ? (
+        <div className="relative z-40 flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-md rounded-[36px] border-4 border-white bg-white p-8 text-center shadow-2xl">
             <img
               src={trainKoala}

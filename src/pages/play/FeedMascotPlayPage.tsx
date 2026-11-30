@@ -1,8 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Bot, RotateCcw, Star } from "lucide-react";
+import { ArrowLeft, Play, RotateCcw, Star } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useMutationRecordGameSession, useQueryGetChildren } from "@/api";
-import { angryGif, chewingGif, happyGif, waitingGif } from "@/assets";
+import {
+  angryGif,
+  chewingGif,
+  gameFeedMascot,
+  happyGif,
+  waitingGif,
+} from "@/assets";
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
 import type { MascotType } from "@/types";
@@ -43,6 +49,7 @@ export default function FeedMascotPlayPage() {
   const child =
     childrenList.find((item) => item.id === childId) ?? childrenList[0] ?? null;
 
+  const [hasStarted, setHasStarted] = useState(false);
   const [roundNumber, setRoundNumber] = useState(1);
   const [requests, setRequests] = useState<FeedRequest[]>(() =>
     generateRoundRequests(),
@@ -92,6 +99,12 @@ export default function FeedMascotPlayPage() {
     [child, recordGameMutation],
   );
 
+  function handleStartGame() {
+    finishedRef.current = false;
+    startedAtRef.current = Date.now();
+    setHasStarted(true);
+  }
+
   function handleRestart() {
     finishedRef.current = false;
     startedAtRef.current = Date.now();
@@ -104,10 +117,11 @@ export default function FeedMascotPlayPage() {
     setAttemptCount(0);
     setMood("waiting");
     setIsFinished(false);
+    setHasStarted(true);
   }
 
   useEffect(() => {
-    if (isFinished) return;
+    if (!hasStarted || isFinished) return;
     const timer = window.setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -118,17 +132,25 @@ export default function FeedMascotPlayPage() {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [isFinished]);
+  }, [hasStarted, isFinished]);
 
   useEffect(() => {
-    if (timeLeft === 0 && !isFinished) {
+    if (hasStarted && timeLeft === 0 && !isFinished) {
       finishGame(score, correctCount, attemptCount);
     }
-  }, [timeLeft, isFinished, score, correctCount, attemptCount, finishGame]);
+  }, [
+    hasStarted,
+    timeLeft,
+    isFinished,
+    score,
+    correctCount,
+    attemptCount,
+    finishGame,
+  ]);
 
   const handleSelectFood = useCallback(
     (foodId: FoodId) => {
-      if (isFinished) return;
+      if (!hasStarted || isFinished) return;
 
       const nextAttempts = attemptCount + 1;
       setAttemptCount(nextAttempts);
@@ -170,6 +192,7 @@ export default function FeedMascotPlayPage() {
       }
     },
     [
+      hasStarted,
       isFinished,
       attemptCount,
       currentRequest,
@@ -186,7 +209,7 @@ export default function FeedMascotPlayPage() {
       button: "RED" | "BLUE" | "YELLOW" | "GREEN";
       action: "PRESS" | "RELEASE";
     }) => {
-      if (isFinished || event.action !== "PRESS") return;
+      if (!hasStarted || isFinished || event.action !== "PRESS") return;
       setIsAutoDemo(false);
       const matched = FOOD_BUTTONS.find(
         (btn) => btn.buttonCode === event.button,
@@ -195,22 +218,22 @@ export default function FeedMascotPlayPage() {
         handleSelectFood(matched.id);
       }
     },
-    [handleSelectFood, isFinished],
+    [hasStarted, handleSelectFood, isFinished],
   );
 
   useEffect(() => {
-    if (!isAutoDemo || isFinished || mood !== "waiting") return;
+    if (!hasStarted || !isAutoDemo || isFinished || mood !== "waiting") return;
     const autoTimer = window.setTimeout(() => {
       handleSelectFood(currentRequest.food);
     }, 1150);
     return () => window.clearTimeout(autoTimer);
-  }, [isAutoDemo, isFinished, mood, currentRequest, handleSelectFood]);
+  }, [hasStarted, isAutoDemo, isFinished, mood, currentRequest, handleSelectFood]);
 
-  useHardwareButtonEvents(!isFinished, handleHardwareEvent);
+  useHardwareButtonEvents(hasStarted && !isFinished, handleHardwareEvent);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (isFinished) return;
+      if (!hasStarted || isFinished) return;
       const matched = FOOD_BUTTONS.find((btn) => btn.keyHint === event.key);
       if (matched) {
         setIsAutoDemo(false);
@@ -219,7 +242,7 @@ export default function FeedMascotPlayPage() {
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleSelectFood, isFinished]);
+  }, [hasStarted, handleSelectFood, isFinished]);
 
   if (isLoading) {
     return <LoadingSpinner />;
@@ -259,31 +282,62 @@ export default function FeedMascotPlayPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setIsAutoDemo((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-2xl border-2 px-3.5 py-2 font-display text-xs font-bold shadow-sm transition ${
-              isAutoDemo
-                ? "border-emerald-700 bg-mamoru-grass text-white"
-                : "border-white bg-white/90 text-mamoru-ink"
-            }`}
-          >
-            <Bot className="h-4 w-4" />
-            <span>{isAutoDemo ? "Auto" : "Manual"}</span>
-          </button>
-
-          <div className="rounded-2xl border-4 border-white bg-mamoru-yellow px-4 py-1.5 text-mamoru-ink shadow-md">
-            <span className="flex items-center gap-1.5 font-display text-lg font-bold">
-              <Star className="h-4 w-4 fill-current" />
-              {score} / 60
-            </span>
-          </div>
+        <div className="rounded-2xl border-4 border-white bg-mamoru-yellow px-4 py-1.5 text-mamoru-ink shadow-md">
+          <span className="flex items-center gap-1.5 font-display text-lg font-bold">
+            <Star className="h-4 w-4 fill-current" />
+            {score} / 60
+          </span>
         </div>
       </div>
 
-      {isFinished ? (
-        <div className="relative z-30 flex flex-1 items-center justify-center p-6">
+      {!hasStarted ? (
+        <div className="relative z-40 flex flex-1 items-center justify-center p-6">
+          <div className="w-full max-w-lg rounded-[36px] border-4 border-white bg-white p-7 text-center shadow-2xl sm:p-9">
+            <img
+              src={gameFeedMascot}
+              alt="Feed 3 Mascot"
+              className="mx-auto h-28 w-28 object-contain"
+            />
+            <h1 className="mt-3 font-display text-3xl font-bold text-mamoru-ink">
+              Cara Bermain Feed 3 Mascot
+            </h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Bantu Jerapah, Dino, dan Koala makan sesuai favorit mereka!
+            </p>
+
+            <div className="mt-5 space-y-2.5 text-left text-sm font-semibold text-slate-700">
+              <div className="flex items-center gap-3 rounded-2xl bg-emerald-50 p-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mamoru-grass font-display font-bold text-white">
+                  1
+                </span>
+                <span>Lihat gambar makanan yang diminta maskot pada balon di atasnya.</span>
+              </div>
+              <div className="flex items-center gap-3 rounded-2xl bg-amber-50 p-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mamoru-yellow font-display font-bold text-mamoru-ink">
+                  2
+                </span>
+                <span>Pilih tombol warna sesuai makanan: Merah (Daging), Biru (Air), Kuning (Pisang), Hijau (Daun).</span>
+              </div>
+              <div className="flex items-center gap-3 rounded-2xl bg-sky-50 p-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mamoru-sky font-display font-bold text-white">
+                  3
+                </span>
+                <span>Benar +4 poin, salah -4 poin. Sisa waktu akan ditambahkan ke ronde berikutnya!</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleStartGame}
+              className="btn-tactile mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-mamoru-grass py-3.5 font-display text-lg font-bold text-white shadow-[0_5px_0_#3E8800]"
+            >
+              <Play className="h-5 w-5 fill-current" />
+              <span>Mulai Bermain</span>
+            </button>
+          </div>
+        </div>
+      ) : isFinished ? (
+        <div className="relative z-40 flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-md rounded-[36px] border-4 border-white bg-white p-8 text-center shadow-2xl">
             <img
               src={happyGif}
