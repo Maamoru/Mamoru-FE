@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { Crown } from "lucide-react";
 import { dino } from "@/assets";
 import type { LeaderboardPeriod, LeaderboardRow } from "@/types";
@@ -50,12 +49,10 @@ export function LeaderboardScreen({
   return (
     <div className="space-y-7 pt-10">
       <div className="relative flex flex-col justify-between gap-4 rounded-[28px] bg-gradient-to-r from-mamoru-purple via-[#8338EC] to-mamoru-sky p-6 text-white sm:flex-row sm:items-center sm:p-7">
-        <motion.img
+        <img
           src={dino}
           alt="Dino Mamoru menyemangati leaderboard"
-          animate={{ y: [0, -4, 0] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          className="pointer-events-none absolute -top-14 right-8 hidden h-22 w-auto object-contain sm:block"
+          className="pointer-events-none absolute -top-[48px] right-8 hidden h-22 w-auto object-contain sm:block"
         />
         <div>
           <h2 className="font-display text-2xl font-bold sm:text-3xl">

@@ -69,12 +69,10 @@ export default function AboutPage() {
 
         <section className="px-6 pb-12 pt-16">
           <div className="relative mx-auto max-w-4xl rounded-[32px] bg-gradient-to-r from-mamoru-sky to-mamoru-blue p-8 text-center text-white shadow-md sm:p-12">
-            <motion.img
+            <img
               src={dino}
               alt="Dino Mamoru mengintip ceria"
-              animate={{ y: [0, -4, 0] }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-              className="pointer-events-none absolute -top-14 right-6 hidden h-24 w-auto object-contain sm:block"
+              className="pointer-events-none absolute -top-[52px] right-6 hidden h-24 w-auto object-contain sm:block"
             />
             <p className="text-xs font-bold uppercase tracking-widest text-white/80">
               Visi Kami

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import { dino, faqHelper } from "@/assets";
@@ -12,14 +11,14 @@ const FAQ_ITEMS = [
       "Mamoru dirancang khusus untuk anak usia 3–6 tahun yang bermain dengan pendampingan orang tua atau caregiver di rumah.",
   },
   {
-    question: "Apakah anak harus memakai perangkat fisik IoT untuk bermain?",
+    question: "Apakah anak harus memakai perangkat fisik untuk bermain?",
     answer:
-      "Perangkat IoT 4-tombol (untuk Game 1 Teaji dan Game 2 Feed 3 Mascot) terhubung via MQTT agar anak melakukan interaksi fisik langsung. Namun, orang tua juga dapat mencoba mode simulasi langsung di layar saat perangkat belum tersambung.",
+      "Perangkat interaktif 4-tombol terhubung secara nirkabel agar anak melakukan interaksi fisik langsung. Namun, orang tua juga dapat langsung mencoba mode bermain di layar saat perangkat belum tersambung.",
   },
   {
-    question: "Bagaimana status Game 3 (Color Train)?",
+    question: "Permainan apa saja yang tersedia di Mamoru?",
     answer:
-      "Game 1 (Teaji) dan Game 2 (Feed 3 Mascot) sudah aktif dan siap dimainkan layar penuh. Game 3 (Color Train) menggunakan perangkat sensor bola warna baru yang saat ini masih dalam tahap persiapan hardware dan akan segera dibuka.",
+      "Ketiga permainan Mamoru — Teaji, Feed 3 Mascot, dan Color Train — semuanya sudah aktif dan dapat dimainkan layar penuh bersama pendamping.",
   },
   {
     question: "Apakah hasil activity insights Mamoru merupakan diagnosis medis?",
@@ -90,12 +89,10 @@ export default function FaqPage() {
           </div>
 
           <div className="relative mt-16 rounded-3xl bg-mamoru-purple p-7 text-center text-white">
-            <motion.img
+            <img
               src={dino}
               alt="Dino Mamoru mengintip"
-              animate={{ y: [0, -4, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              className="pointer-events-none absolute -top-14 right-6 hidden h-24 w-auto object-contain sm:block"
+              className="pointer-events-none absolute -top-[52px] right-6 hidden h-24 w-auto object-contain sm:block"
             />
             <h2 className="font-display text-2xl font-bold">
               Masih punya pertanyaan lain?

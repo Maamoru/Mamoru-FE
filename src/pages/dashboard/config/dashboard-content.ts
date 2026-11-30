@@ -63,7 +63,7 @@ export const DASHBOARD_GAMES: DashboardGameCard[] = [
     title: "Game 1 · Teaji",
     interactionMode: "PRESS",
     mascot: "GIRAFFE",
-    mascotLabel: "Mode PRESS · 5 Ronde (30 dtk)",
+    mascotLabel: "5 Ronde · 30 Detik",
     badges: ["Motorik & Kontrol Tekan", "Atensi & Fokus"],
     badgeStyles: ["bg-amber-100 text-amber-800", "bg-sky-100 text-sky-800"],
     cardBg: "bg-amber-50/90",
@@ -72,16 +72,16 @@ export const DASHBOARD_GAMES: DashboardGameCard[] = [
       "bg-mamoru-yellow hover:brightness-95 text-mamoru-ink shadow-[0_5px_0_#E09F3E]",
     image: gameTeaji,
     description:
-      "Isi gelas minuman Teaji (Small 30, Medium 50, Large 100, Extra Large 120) tepat di garis target memakai alat 4-tombol.",
+      "Isi gelas minuman Teaji (Small, Medium, Large, Extra Large) tepat di garis target dengan menahan dan melepas tombol.",
     isAvailable: true,
-    hardwareLabel: "Alat 4-Tombol Arka (MQTT)",
+    hardwareLabel: "",
   },
   {
     id: "FEED_MASCOT",
     title: "Game 2 · Feed 3 Mascot",
     interactionMode: "SELECT",
     mascot: "DINO",
-    mascotLabel: "Mode SELECT · 3 Ronde (20 dtk + carry)",
+    mascotLabel: "3 Ronde · 5 Permintaan",
     badges: ["Warna & Klasifikasi", "Respons Cepat"],
     badgeStyles: [
       "bg-emerald-100 text-emerald-800",
@@ -93,16 +93,16 @@ export const DASHBOARD_GAMES: DashboardGameCard[] = [
       "bg-mamoru-grass hover:brightness-95 text-white shadow-[0_5px_0_#3E8800]",
     image: gameFeedMascot,
     description:
-      "Beri makan Jerapah, Dino, dan Koala memakai 4 tombol warna: Merah (Daging), Biru (Air), Kuning (Pisang), dan Hijau (Daun).",
+      "Beri makan Jerapah, Dino, dan Koala dengan memilih tombol warna yang tepat: Merah (Daging), Biru (Air), Kuning (Pisang), dan Hijau (Daun).",
     isAvailable: true,
-    hardwareLabel: "Alat 4-Tombol Arka (MQTT)",
+    hardwareLabel: "",
   },
   {
     id: "COLOR_TRAIN",
     title: "Game 3 · Color Train",
     interactionMode: "MOVE",
     mascot: "KOALA",
-    mascotLabel: "Mode MOVE · 3 Kereta × 5 Gerbong",
+    mascotLabel: "3 Kereta · 5 Gerbong",
     badges: ["Sekuensiasi", "Warna & Berhitung"],
     badgeStyles: [
       "bg-purple-100 text-purple-800",
@@ -116,7 +116,7 @@ export const DASHBOARD_GAMES: DashboardGameCard[] = [
     description:
       "Masukkan bola warna Merah, Hijau, dan Biru ke 5 gerbong kereta berjalan bersama Jerapah, Dino, dan Koala.",
     isAvailable: true,
-    hardwareLabel: "Mode Auto Demo / Sensor Bola",
+    hardwareLabel: "",
   },
 ];
 

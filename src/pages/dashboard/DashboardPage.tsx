@@ -8,7 +8,6 @@ import {
   useMutationUpdateChild,
   useMutationUpdateSettings,
   useQueryGetChildren,
-  useQueryGetDeviceReadiness,
   useQueryGetLeaderboard,
   useQueryGetSession,
   useQueryGetSettings,
@@ -48,7 +47,6 @@ export default function DashboardPage() {
   const { data: leaderboardRows = [] } =
     useQueryGetLeaderboard(leaderboardPeriod);
   const { data: settings } = useQueryGetSettings();
-  const { data: deviceStatus } = useQueryGetDeviceReadiness();
 
   const createChildMutation = useMutationCreateChild();
   const updateChildMutation = useMutationUpdateChild();
@@ -196,6 +194,9 @@ export default function DashboardPage() {
         isMobileOpen={isMobileSidebarOpen}
         onSelectTab={(tab) => {
           setActiveTab(tab);
+          if (tab === "children") {
+            setSelectedDetailChildId(null);
+          }
           setIsMobileSidebarOpen(false);
         }}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
@@ -317,19 +318,21 @@ export default function DashboardPage() {
           ) : activeTab === "games" ? (
             <GamesScreen
               activeChild={activeChild}
-              deviceStatus={deviceStatus}
               onPlayGame={(mode) => handleLaunchGame(mode)}
-              onOpenChildren={() => setActiveTab("children")}
+              onOpenChildren={() => {
+                setSelectedDetailChildId(activeChild?.id ?? null);
+                setActiveTab("children");
+              }}
               onOpenAddChild={() => setIsAddChildOpen(true)}
             />
           ) : activeTab === "children" ? (
             <ChildrenScreen
               childrenList={childrenList}
-              selectedChildId={selectedDetailChildId ?? activeChild?.id ?? null}
-              onSelectChild={(id) => setSelectedDetailChildId(id)}
+              activeChildId={activeChild?.id ?? null}
+              detailChildId={selectedDetailChildId}
+              onOpenDetail={(id) => setSelectedDetailChildId(id)}
               onPlayAsChild={(id, mode) => {
                 setActiveChildId(id);
-                setSelectedDetailChildId(id);
                 if (mode) {
                   handleLaunchGame(mode, id);
                 } else {

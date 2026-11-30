@@ -1,11 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Bot, RotateCcw, Wifi, WifiOff } from "lucide-react";
+import { ArrowLeft, Bot, RotateCcw } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import {
-  useMutationRecordGameSession,
-  useQueryGetChildren,
-  useQueryGetDeviceReadiness,
-} from "@/api";
+import { useMutationRecordGameSession, useQueryGetChildren } from "@/api";
 import { angryGif, chewingGif, happyGif, logoFull, waitingGif } from "@/assets";
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
@@ -42,7 +38,6 @@ function generateRoundRequests(): FeedRequest[] {
 export default function FeedMascotPlayPage() {
   const { childId } = useParams();
   const { data: childrenList = [], isLoading } = useQueryGetChildren();
-  const { data: deviceStatus } = useQueryGetDeviceReadiness();
   const recordGameMutation = useMutationRecordGameSession();
 
   const child =
@@ -277,21 +272,6 @@ export default function FeedMascotPlayPage() {
             <Bot className="h-3.5 w-3.5" />
             {isAutoDemo ? "Auto Demo: ON" : "Mode Manual"}
           </button>
-
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${
-              deviceStatus?.mqttConnected
-                ? "bg-emerald-100 text-emerald-800"
-                : "bg-slate-100 text-slate-600"
-            }`}
-          >
-            {deviceStatus?.mqttConnected ? (
-              <Wifi className="h-3.5 w-3.5" />
-            ) : (
-              <WifiOff className="h-3.5 w-3.5" />
-            )}
-            {deviceStatus?.mqttConnected ? "MQTT Aktif" : "Simulasi Layar"}
-          </span>
 
           <span className="rounded-2xl bg-emerald-100 px-4 py-1.5 font-display text-base font-bold text-emerald-900">
             Ronde {roundNumber} / {TOTAL_ROUNDS} · {requestIndex + 1}/

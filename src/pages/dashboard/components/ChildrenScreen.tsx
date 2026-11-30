@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Plus } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import type { ChildProfile, GameMode } from "@/types";
 import {
   BADGES_CATALOG,
@@ -10,8 +10,9 @@ import { MascotAvatar } from "./MascotAvatar";
 
 interface ChildrenScreenProps {
   childrenList: ChildProfile[];
-  selectedChildId: string | null;
-  onSelectChild: (childId: string) => void;
+  activeChildId: string | null;
+  detailChildId: string | null;
+  onOpenDetail: (childId: string | null) => void;
   onPlayAsChild: (childId: string, mode?: GameMode) => void;
   onOpenAddChild: () => void;
   onToggleInterest: (child: ChildProfile, interestId: string) => void;
@@ -30,8 +31,9 @@ function getMasteryInfo(score: number) {
 
 export function ChildrenScreen({
   childrenList,
-  selectedChildId,
-  onSelectChild,
+  activeChildId,
+  detailChildId,
+  onOpenDetail,
   onPlayAsChild,
   onOpenAddChild,
   onToggleInterest,
@@ -40,10 +42,9 @@ export function ChildrenScreen({
   const [noteInput, setNoteInput] = useState("");
   const [isSubmittingNote, setIsSubmittingNote] = useState(false);
 
-  const selectedChild =
-    childrenList.find((c) => c.id === selectedChildId) ??
-    childrenList[0] ??
-    null;
+  const selectedChild = detailChildId
+    ? (childrenList.find((c) => c.id === detailChildId) ?? null)
+    : null;
 
   async function handleNoteSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -103,34 +104,38 @@ export function ChildrenScreen({
     pillars[0],
   );
 
-  return (
-    <div className="space-y-8 pt-6">
-      <div>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold text-mamoru-ink">
-            Pilih Profil Anak untuk Melihat Laporan
-          </h2>
-          <span className="text-xs font-semibold text-slate-500">
-            Klik kartu untuk detail stimulasi
-          </span>
+  if (!selectedChild) {
+    return (
+      <div className="space-y-6 pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-xl font-bold text-mamoru-ink">
+              Daftar Profil Anak
+            </h2>
+            <p className="text-xs text-slate-500 sm:text-sm">
+              Pilih profil untuk melihat laporan tumbuh kembang lengkap atau
+              ganti profil yang sedang bermain.
+            </p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {childrenList.map((child) => {
-            const isSelected = child.id === selectedChild?.id;
+            const isActive = child.id === activeChildId;
             const pct = Math.min(
               100,
-              Math.round((child.dailyMinutes / Math.max(1, child.dailyLimit)) * 100),
+              Math.round(
+                (child.dailyMinutes / Math.max(1, child.dailyLimit)) * 100,
+              ),
             );
 
             return (
               <div
                 key={child.id}
-                onClick={() => onSelectChild(child.id)}
-                className={`flex cursor-pointer flex-col justify-between rounded-[26px] border-2 p-5 transition ${
-                  isSelected
-                    ? "border-mamoru-sky bg-sky-50/70 shadow-md"
-                    : "border-slate-200/80 bg-white hover:border-sky-300"
+                className={`flex flex-col justify-between rounded-[26px] border-2 p-5 transition ${
+                  isActive
+                    ? "border-mamoru-sky bg-sky-50/50 shadow-xs"
+                    : "border-slate-200/80 bg-white hover:border-sky-200"
                 }`}
               >
                 <div>
@@ -146,8 +151,10 @@ export function ChildrenScreen({
                         </p>
                       </div>
                     </div>
-                    {isSelected && (
-                      <span className="h-3 w-3 rounded-full bg-mamoru-sky" />
+                    {isActive && (
+                      <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-mamoru-sky shadow-2xs">
+                        Sedang Aktif
+                      </span>
                     )}
                   </div>
 
@@ -176,16 +183,24 @@ export function ChildrenScreen({
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onPlayAsChild(child.id);
-                  }}
-                  className="btn-tactile mt-4 w-full rounded-2xl bg-mamoru-sky px-3 py-2.5 font-display text-xs font-semibold text-white shadow-[0_3px_0_#0096C7]"
-                >
-                  Main sebagai {child.name} →
-                </button>
+                <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() => onOpenDetail(child.id)}
+                    className="btn-tactile flex-1 rounded-2xl bg-mamoru-sky px-3 py-2.5 font-display text-xs font-bold text-white shadow-[0_3px_0_#0096C7]"
+                  >
+                    Lihat Laporan Detail
+                  </button>
+                  {!isActive && (
+                    <button
+                      type="button"
+                      onClick={() => onPlayAsChild(child.id)}
+                      className="rounded-2xl border-2 border-slate-200 bg-white px-3 py-2.5 font-display text-xs font-bold text-mamoru-ink transition hover:border-mamoru-sky hover:text-mamoru-sky"
+                    >
+                      Pilih Bermain
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -202,14 +217,26 @@ export function ChildrenScreen({
               + Tambah Anak
             </span>
             <span className="mt-1 text-xs text-slate-500">
-              Buat profil stimulasi baru
+              Buat profil bermain baru
             </span>
           </button>
         </div>
       </div>
+    );
+  }
 
-      {selectedChild && (
-        <div className="space-y-6 pt-2">
+  return (
+    <div className="space-y-6 pt-6">
+      <button
+        type="button"
+        onClick={() => onOpenDetail(null)}
+        className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 font-display text-xs font-bold text-slate-600 transition hover:border-mamoru-sky hover:text-mamoru-sky sm:text-sm"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        <span>Kembali ke Daftar Anak</span>
+      </button>
+
+      <div className="space-y-6">
           <div className="flex flex-col justify-between gap-4 rounded-[28px] border border-sky-100 bg-gradient-to-r from-[#F0F7FF] to-sky-50 p-5 sm:flex-row sm:items-center sm:p-6">
             <div className="flex items-center gap-4">
               <MascotAvatar
@@ -498,7 +525,6 @@ export function ChildrenScreen({
             </div>
           </div>
         </div>
-      )}
-    </div>
+      </div>
   );
 }

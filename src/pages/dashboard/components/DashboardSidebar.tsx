@@ -44,7 +44,7 @@ export function DashboardSidebar({
       label: "Games",
       icon: Gamepad2,
       iconBg: "bg-sky-100 text-mamoru-sky",
-      badge: 2,
+      badge: 3,
     },
     {
       id: "children",

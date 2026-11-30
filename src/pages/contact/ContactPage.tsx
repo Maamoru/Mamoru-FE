@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { motion } from "framer-motion";
 import { useMutationSubmitContact } from "@/api";
 import {
   contactEmailMascot,
@@ -114,12 +113,10 @@ export default function ContactPage() {
 
           <div className="md:col-span-7 md:pt-8">
             <div className="relative rounded-[32px] border-2 border-slate-100 bg-[#F8FBFF] p-7 sm:p-9">
-              <motion.img
+              <img
                 src={koalaNotes}
                 alt="Koala Mamoru siap mencatat pesan"
-                animate={{ y: [0, -4, 0] }}
-                transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
-                className="pointer-events-none absolute -top-14 right-6 hidden h-24 w-auto object-contain sm:block"
+                className="pointer-events-none absolute -top-[52px] right-6 hidden h-24 w-auto object-contain sm:block"
               />
               <h2 className="font-display text-2xl font-bold text-mamoru-ink">
                 Kirim Pesan Langsung

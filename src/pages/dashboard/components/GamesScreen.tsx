@@ -1,11 +1,10 @@
-import { Clock, Flame, Lock, Play, Star, Wifi, WifiOff } from "lucide-react";
-import type { ChildProfile, DeviceReadiness, GameMode } from "@/types";
+import { Clock, Flame, Lock, Play, Star } from "lucide-react";
+import type { ChildProfile, GameMode } from "@/types";
 import { DASHBOARD_GAMES } from "../config";
 import { MascotAvatar } from "./MascotAvatar";
 
 interface GamesScreenProps {
   activeChild: ChildProfile | null;
-  deviceStatus?: DeviceReadiness;
   onPlayGame: (mode: GameMode) => void;
   onOpenChildren: () => void;
   onOpenAddChild: () => void;
@@ -13,7 +12,6 @@ interface GamesScreenProps {
 
 export function GamesScreen({
   activeChild,
-  deviceStatus,
   onPlayGame,
   onOpenChildren,
   onOpenAddChild,
@@ -118,27 +116,13 @@ export function GamesScreen({
 
       <div className="flex flex-col justify-between gap-3 pt-1 sm:flex-row sm:items-end">
         <div>
-          <div className="mb-1.5 flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-                deviceStatus?.mqttConnected
-                  ? "bg-emerald-50 text-emerald-700"
-                  : "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {deviceStatus?.mqttConnected ? (
-                <Wifi className="h-3.5 w-3.5" />
-              ) : (
-                <WifiOff className="h-3.5 w-3.5" />
-              )}
-              {deviceStatus?.mqttConnected
-                ? "MQTT Broker Terhubung"
-                : "Mode Auto Demo & Simulasi"}
-            </span>
-          </div>
           <h2 className="font-display text-xl font-bold text-mamoru-ink sm:text-2xl">
             Pilih Petualangan Bermain Hari Ini
           </h2>
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+            Pilih salah satu permainan ceria untuk melatih motorik, fokus, dan
+            warna.
+          </p>
         </div>
 
         <button
@@ -146,7 +130,7 @@ export function GamesScreen({
           onClick={onOpenChildren}
           className="self-start text-xs font-bold text-mamoru-sky hover:underline sm:self-auto sm:text-sm"
         >
-          Lihat Peta Perkembangan Anak →
+          Lihat Laporan Perkembangan {activeChild.name} →
         </button>
       </div>
 
@@ -161,20 +145,15 @@ export function GamesScreen({
             }`}
           >
             <div>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-1.5">
-                <div className="flex flex-wrap gap-1.5">
-                  {game.badges.map((badge, index) => (
-                    <span
-                      key={badge}
-                      className={`rounded-full px-3 py-1 text-[11px] font-bold ${game.badgeStyles[index]}`}
-                    >
-                      {badge}
-                    </span>
-                  ))}
-                </div>
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-slate-500">
-                  {game.interactionMode}
-                </span>
+              <div className="mb-4 flex flex-wrap gap-1.5">
+                {game.badges.map((badge, index) => (
+                  <span
+                    key={badge}
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${game.badgeStyles[index]}`}
+                  >
+                    {badge}
+                  </span>
+                ))}
               </div>
 
               <div className="mb-4 flex h-40 items-center justify-center overflow-hidden rounded-3xl border border-white bg-white p-3 shadow-2xs">
@@ -205,9 +184,6 @@ export function GamesScreen({
             </div>
 
             <div className="mt-6 border-t border-slate-200/60 pt-4">
-              <p className="mb-2.5 text-[11px] font-bold text-slate-500">
-                {game.hardwareLabel}
-              </p>
               {game.isAvailable ? (
                 <button
                   type="button"
