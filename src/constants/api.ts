@@ -1,3 +1,18 @@
 export const API_ENDPOINTS = {
   HEALTH: "/health",
+  AUTH_CAPABILITIES: "/api/auth/capabilities",
+  AUTH_GET_SESSION: "/api/auth/get-session",
+  AUTH_SIGN_IN_EMAIL: "/api/auth/sign-in/email",
+  AUTH_SIGN_UP_EMAIL: "/api/auth/sign-up/email",
+  AUTH_SIGN_IN_SOCIAL: "/api/auth/sign-in/social",
+  AUTH_SIGN_OUT: "/api/auth/sign-out",
+  CHILDREN: "/api/children",
+  CHILD_BY_ID: (id: string) => `/api/children/${id}`,
+  CHILD_NOTES: (id: string) => `/api/children/${id}/notes`,
+  GAME_SESSIONS: "/api/games/sessions",
+  GAME_DEVICE_STATUS: "/api/games/device-status",
+  GAME_EVENTS: "/api/games/events",
+  CONTACT: "/api/contact",
+  LEADERBOARD: "/api/leaderboard",
+  SETTINGS: "/api/settings",
 } as const;

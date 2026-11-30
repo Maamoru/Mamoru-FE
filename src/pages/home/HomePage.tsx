@@ -1,8 +1,8 @@
+import { PublicFooter, PublicNavbar } from "@/components/layout";
 import {
   ChallengesSection,
   CtaSection,
   HeroSection,
-  LandingNavbar,
   SkillsSection,
   TrackingSection,
 } from "./components";
@@ -10,7 +10,7 @@ import {
 export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
-      <LandingNavbar />
+      <PublicNavbar />
       <main className="flex-1">
         <HeroSection />
         <ChallengesSection />
@@ -18,6 +18,7 @@ export default function HomePage() {
         <TrackingSection />
         <CtaSection />
       </main>
+      <PublicFooter />
     </div>
   );
 }

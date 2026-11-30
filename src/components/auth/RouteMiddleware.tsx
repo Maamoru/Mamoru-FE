@@ -3,6 +3,8 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import { LoadingSpinner } from "@/components/common";
 import { MainLayout } from "@/components/layout";
 import { APP_ROUTES, applyPageSeo } from "@/config";
+import { AuthGuard } from "./AuthGuard";
+import { GuestGuard } from "./GuestGuard";
 
 export function RouteMiddleware() {
   const { pathname } = useLocation();
@@ -20,11 +22,17 @@ export function RouteMiddleware() {
     }
   }, [pathname]);
 
+  const publicRoutes = APP_ROUTES.filter((route) => route.access === "public");
+  const guestRoutes = APP_ROUTES.filter((route) => route.access === "guest");
+  const protectedRoutes = APP_ROUTES.filter(
+    (route) => route.access === "protected",
+  );
+
   return (
     <Suspense fallback={<LoadingSpinner />}>
       <Routes>
         <Route element={<MainLayout />}>
-          {APP_ROUTES.map((route) => {
+          {publicRoutes.map((route) => {
             const PageComponent = route.component;
             return (
               <Route
@@ -34,6 +42,32 @@ export function RouteMiddleware() {
               />
             );
           })}
+
+          <Route element={<GuestGuard />}>
+            {guestRoutes.map((route) => {
+              const PageComponent = route.component;
+              return (
+                <Route
+                  key={route.path}
+                  path={route.path}
+                  element={<PageComponent />}
+                />
+              );
+            })}
+          </Route>
+
+          <Route element={<AuthGuard />}>
+            {protectedRoutes.map((route) => {
+              const PageComponent = route.component;
+              return (
+                <Route
+                  key={route.path}
+                  path={route.path}
+                  element={<PageComponent />}
+                />
+              );
+            })}
+          </Route>
         </Route>
       </Routes>
     </Suspense>

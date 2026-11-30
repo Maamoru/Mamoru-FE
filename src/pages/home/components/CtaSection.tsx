@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import gsap from "gsap";
+import { Link } from "react-router-dom";
 import { dino, giraffe } from "@/assets";
 
 export function CtaSection() {
@@ -55,13 +56,13 @@ export function CtaSection() {
       </div>
 
       <div className="bg-mamoru-purple px-6 pb-20 pt-10 sm:pb-24 sm:pt-14">
-        <div className="mx-auto grid max-w-4xl grid-cols-1 items-center gap-8 md:grid-cols-12">
-          <div className="flex justify-center md:col-span-4 md:justify-start">
+        <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-6 md:grid-cols-12">
+          <div className="flex justify-center md:col-span-5 md:justify-start">
             <img
               ref={giraffeRef}
               src={giraffe}
               alt="Mascot Jerapah Mamoru melambai"
-              className="w-40 object-contain sm:w-48"
+              className="w-64 object-contain sm:w-72 md:w-80 lg:w-96"
             />
           </div>
 
@@ -70,7 +71,7 @@ export function CtaSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.45 }}
-            className="text-center md:col-span-8 md:text-left"
+            className="text-center md:col-span-7 md:text-left"
           >
             <h2 className="font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
               Siap Membuat Waktu Bermain di Rumah Lebih Terarah?
@@ -80,14 +81,12 @@ export function CtaSection() {
               ringkasan sederhana yang mudah dipahami orang tua di rumah.
             </p>
             <div className="mt-7">
-              <motion.a
-                href="#top"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                className="inline-flex items-center justify-center rounded-2xl bg-mamoru-yellow px-10 py-3.5 font-display text-xl font-bold text-white shadow-md transition hover:brightness-95"
+              <Link
+                to="/login"
+                className="btn-tactile inline-flex items-center justify-center rounded-2xl bg-mamoru-yellow px-10 py-3.5 font-display text-xl font-bold text-white shadow-[0_5px_0_#E09F3E] transition hover:brightness-95"
               >
                 Coba Sekarang
-              </motion.a>
+              </Link>
             </div>
           </motion.div>
         </div>

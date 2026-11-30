@@ -1,19 +1,5 @@
 import { motion } from "framer-motion";
-import { Eye, Hand, Palette, Sparkles } from "lucide-react";
-import { SKILL_CARDS, type SkillCardItem } from "../config";
-
-function SkillIcon({ icon }: { icon: SkillCardItem["icon"] }) {
-  switch (icon) {
-    case "hand":
-      return <Hand className="h-7 w-7" />;
-    case "focus":
-      return <Eye className="h-7 w-7" />;
-    case "sync":
-      return <Sparkles className="h-7 w-7" />;
-    case "palette":
-      return <Palette className="h-7 w-7" />;
-  }
-}
+import { SKILL_CARDS } from "../config";
 
 export function SkillsSection() {
   return (
@@ -54,10 +40,12 @@ export function SkillsSection() {
                 whileHover={{ y: -4 }}
                 className="flex items-center gap-5 rounded-2xl bg-white p-6 shadow-sm"
               >
-                <div
-                  className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ${item.accentClass}`}
-                >
-                  <SkillIcon icon={item.icon} />
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white">
+                  <img
+                    src={item.image}
+                    alt={item.imageAlt}
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div>
                   <h3 className="font-display text-lg font-bold text-mamoru-ink">

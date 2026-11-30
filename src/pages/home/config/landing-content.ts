@@ -1,4 +1,12 @@
-import { koalaJump, koalaNotes, koalaSearch } from "@/assets";
+import {
+  koalaJump,
+  koalaNotes,
+  koalaSearch,
+  skillAtensi,
+  skillMotorik,
+  skillSinkronisasi,
+  skillWarna,
+} from "@/assets";
 
 export interface ChallengeCardItem {
   id: string;
@@ -14,8 +22,8 @@ export interface SkillCardItem {
   id: string;
   title: string;
   description: string;
-  icon: "hand" | "focus" | "sync" | "palette";
-  accentClass: string;
+  image: string;
+  imageAlt: string;
 }
 
 export interface TrackingPointItem {
@@ -63,32 +71,32 @@ export const SKILL_CARDS: SkillCardItem[] = [
     title: "Motorik & Gerak Aktif",
     description:
       "Melatih anak mengambil, menggenggam, menekan, dan menggerakkan objek.",
-    icon: "hand",
-    accentClass: "bg-amber-100 text-amber-600",
+    image: skillMotorik,
+    imageAlt: "Ilustrasi motorik dan gerak aktif",
   },
   {
     id: "atensi",
     title: "Atensi & Fokus",
     description:
       "Melatih anak menjaga perhatian pada instruksi dan progres permainan.",
-    icon: "focus",
-    accentClass: "bg-rose-100 text-rose-500",
+    image: skillAtensi,
+    imageAlt: "Ilustrasi atensi dan fokus",
   },
   {
     id: "sinkronisasi",
     title: "Sinkronisasi",
     description:
       "Melatih penyelarasan antara apa yang dilihat di layar dengan ketepatan gerakan tangan dan jari.",
-    icon: "sync",
-    accentClass: "bg-purple-100 text-purple-600",
+    image: skillSinkronisasi,
+    imageAlt: "Ilustrasi sinkronisasi gerak",
   },
   {
     id: "warna-berhitung",
     title: "Warna & Berhitung",
     description:
       "Melatih pengenalan warna pada tombol dan bola serta menghitung jumlah.",
-    icon: "palette",
-    accentClass: "bg-teal-100 text-teal-600",
+    image: skillWarna,
+    imageAlt: "Ilustrasi warna dan berhitung",
   },
 ];
 
