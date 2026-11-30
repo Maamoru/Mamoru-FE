@@ -1,13 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  LogOut,
-  Pause,
-  Play,
-  RotateCcw,
-} from "lucide-react";
+import { ArrowLeft, LogOut, Pause, Play, RotateCcw } from "lucide-react";
+import { mascotWarning, teajiKoalaIdle } from "@/assets";
 
 interface GameSessionControlsProps {
   variant?: "dark" | "light";
@@ -147,57 +141,61 @@ export function GameSessionControls({
             >
               {modalMode === "exit" ? (
                 <>
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 text-rose-500">
-                    <AlertTriangle className="h-7 w-7" />
-                  </div>
-                  <h2 className="mt-4 font-display text-2xl font-bold text-mamoru-ink">
+                  <img
+                    src={mascotWarning}
+                    alt="Peringatan keluar sesi"
+                    className="mx-auto h-28 w-28 object-contain drop-shadow-sm"
+                  />
+                  <h2 className="mt-2 font-display text-2xl font-bold text-mamoru-ink">
                     Keluar dari Sesi?
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                     Sesi bermain{" "}
                     <strong className="text-mamoru-ink">
                       {childName ?? "anak"}
                     </strong>{" "}
-                    di <strong>{gameTitle}</strong> sedang berjalan. Jika keluar
-                    sekarang, progres sesi ini tidak akan tersimpan.
+                    di <strong>{gameTitle}</strong> sedang berjalan. Progres
+                    ronde ini belum tersimpan.
                   </p>
 
-                  <div className="mt-6 flex flex-col gap-2.5">
-                    <button
-                      type="button"
-                      onClick={handleResume}
-                      className="btn-tactile inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-mamoru-sky py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_#0096C7]"
-                    >
-                      <Play className="h-4 w-4 fill-current" />
-                      <span>Lanjutkan Main</span>
-                    </button>
+                  <div className="mt-6 grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       onClick={onConfirmExit}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-rose-200 bg-rose-50 py-3 font-display text-sm font-bold text-rose-600 transition hover:bg-rose-100"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-2xl border-2 border-rose-200 bg-rose-50 py-3 font-display text-sm font-bold text-rose-600 transition hover:bg-rose-100"
                     >
                       <LogOut className="h-4 w-4" />
-                      <span>Ya, Keluar ke Dashboard</span>
+                      <span>Ya, Keluar</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResume}
+                      className="btn-tactile inline-flex items-center justify-center gap-1.5 rounded-2xl bg-mamoru-sky py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_#0096C7]"
+                    >
+                      <Play className="h-4 w-4 fill-current" />
+                      <span>Lanjut Main</span>
                     </button>
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-600">
-                    <Pause className="h-7 w-7 fill-current" />
-                  </div>
-                  <h2 className="mt-4 font-display text-2xl font-bold text-mamoru-ink">
+                  <img
+                    src={teajiKoalaIdle}
+                    alt="Permainan dijeda"
+                    className="mx-auto h-24 w-24 object-contain drop-shadow-sm"
+                  />
+                  <h2 className="mt-2 font-display text-2xl font-bold text-mamoru-ink">
                     Permainan Dijeda
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-0.5 text-sm text-slate-500">
                     {gameTitle} · {childName ?? "Pemain"}
                   </p>
 
                   {(scoreLabel || typeof timeLeft === "number") && (
-                    <div className="mt-4 flex items-center justify-center gap-3 rounded-2xl bg-slate-100/80 px-4 py-2.5 text-xs font-bold text-slate-700">
+                    <div className="mt-4 flex items-center justify-center gap-3 rounded-2xl bg-amber-50/90 px-4 py-2.5 text-xs font-bold text-amber-900">
                       {scoreLabel && <span>Skor: {scoreLabel}</span>}
                       {scoreLabel && typeof timeLeft === "number" && (
-                        <span className="text-slate-300">|</span>
+                        <span className="text-amber-300">|</span>
                       )}
                       {typeof timeLeft === "number" && (
                         <span>Sisa Waktu: {timeLeft} dtk</span>
@@ -205,35 +203,38 @@ export function GameSessionControls({
                     </div>
                   )}
 
-                  <div className="mt-6 flex flex-col gap-2.5">
+                  <div className="mt-5 space-y-2.5">
                     <button
                       type="button"
                       onClick={handleResume}
-                      className="btn-tactile inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-mamoru-yellow py-3 font-display text-sm font-bold text-mamoru-ink shadow-[0_4px_0_#D97706]"
+                      className="btn-tactile inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-mamoru-yellow py-3.5 font-display text-sm font-bold text-mamoru-ink shadow-[0_4px_0_#D97706]"
                     >
                       <Play className="h-4 w-4 fill-current" />
                       <span>Lanjutkan Main</span>
                     </button>
 
-                    {onRestart && (
+                    <div
+                      className={`grid gap-2.5 ${onRestart ? "grid-cols-2" : "grid-cols-1"}`}
+                    >
+                      {onRestart && (
+                        <button
+                          type="button"
+                          onClick={handleRestartClick}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-2xl border-2 border-slate-200 bg-white py-2.5 font-display text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                        >
+                          <RotateCcw className="h-4 w-4" />
+                          <span>Ulangi</span>
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={handleRestartClick}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-slate-200 bg-white py-3 font-display text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                        onClick={() => setModalMode("exit")}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-2xl border-2 border-rose-200 bg-rose-50 py-2.5 font-display text-sm font-bold text-rose-600 transition hover:bg-rose-100"
                       >
-                        <RotateCcw className="h-4 w-4" />
-                        <span>Ulangi Sesi</span>
+                        <LogOut className="h-4 w-4" />
+                        <span>Keluar</span>
                       </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => setModalMode("exit")}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-2xl py-2.5 font-display text-sm font-bold text-rose-500 transition hover:bg-rose-50"
-                    >
-                      <LogOut className="h-4 w-4" />
-                      <span>Keluar ke Dashboard</span>
-                    </button>
+                    </div>
                   </div>
                 </>
               )}

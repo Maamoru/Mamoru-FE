@@ -18,25 +18,31 @@ import {
 } from "@/api";
 import {
   teajiCafeBg,
+  teajiDinoAngry,
   teajiDinoHappy,
   teajiDinoIdle,
   teajiDinoSad,
   teajiDinoWatching,
+  teajiDispenser,
+  teajiGiraffeAngry,
   teajiGiraffeHappy,
   teajiGiraffeIdle,
   teajiGiraffeSad,
   teajiGiraffeWatching,
+  teajiKoalaAngry,
   teajiKoalaHappy,
   teajiKoalaIdle,
   teajiKoalaSad,
   teajiKoalaWatching,
+  teajiStopwatch,
+  teajiTipJar,
 } from "@/assets";
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
 import { MascotAvatar } from "../dashboard/components";
 import { GameSessionControls } from "./components";
 
-type MascotMood = "idle" | "watching" | "happy" | "sad";
+type MascotMood = "idle" | "watching" | "happy" | "sad" | "angry";
 
 interface TeajiSize {
   label: "Small" | "Medium" | "Large" | "Extra Large";
@@ -88,8 +94,10 @@ const CUSTOMERS: CustomerProfile[] = [
       watching: teajiDinoWatching,
       happy: teajiDinoHappy,
       sad: teajiDinoSad,
+      angry: teajiDinoAngry,
     },
-    offsetClass: "-mb-10 h-60 w-60 sm:-mb-14 sm:h-76 sm:w-76 lg:h-84 lg:w-84",
+    offsetClass:
+      "-mb-2 h-64 w-64 sm:-mb-3 sm:h-84 sm:w-84 lg:h-[380px] lg:w-[380px]",
   },
   {
     id: "koala",
@@ -99,8 +107,10 @@ const CUSTOMERS: CustomerProfile[] = [
       watching: teajiKoalaWatching,
       happy: teajiKoalaHappy,
       sad: teajiKoalaSad,
+      angry: teajiKoalaAngry,
     },
-    offsetClass: "-mb-10 h-60 w-60 sm:-mb-14 sm:h-76 sm:w-76 lg:h-84 lg:w-84",
+    offsetClass:
+      "-mb-2 h-64 w-64 sm:-mb-3 sm:h-84 sm:w-84 lg:h-[380px] lg:w-[380px]",
   },
   {
     id: "giraffe",
@@ -110,8 +120,10 @@ const CUSTOMERS: CustomerProfile[] = [
       watching: teajiGiraffeWatching,
       happy: teajiGiraffeHappy,
       sad: teajiGiraffeSad,
+      angry: teajiGiraffeAngry,
     },
-    offsetClass: "-mb-10 h-60 w-60 sm:-mb-14 sm:h-76 sm:w-76 lg:h-84 lg:w-84",
+    offsetClass:
+      "-mb-2 h-64 w-64 sm:-mb-3 sm:h-84 sm:w-84 lg:h-[380px] lg:w-[380px]",
   },
 ];
 
@@ -405,7 +417,14 @@ export default function TeajiPlayPage() {
     setRoundScores(nextScores);
     setJudgment({
       earned,
-      label: earned === 10 ? "Sempurna!" : earned >= 7 ? "Mantap!" : "Hampir!",
+      label:
+        earned === 10
+          ? "Sempurna!"
+          : earned >= 8
+            ? "Mantap!"
+            : earned >= 4
+              ? "Yah, Kurang Pas!"
+              : "Waduh, Jauh Banget!",
     });
 
     if (soundEnabled) {
@@ -510,7 +529,9 @@ export default function TeajiPlayPage() {
   const mascotMood: MascotMood = judgment
     ? judgment.earned >= 8
       ? "happy"
-      : "sad"
+      : judgment.earned >= 4
+        ? "sad"
+        : "angry"
     : isPouring
       ? "watching"
       : "idle";
@@ -755,29 +776,29 @@ export default function TeajiPlayPage() {
           }}
         >
           {isTutorial && (
-            <div className="absolute left-1/2 top-16 z-40 w-[92%] max-w-lg -translate-x-1/2">
+            <div className="absolute left-1/2 top-14 z-40 w-[92%] max-w-md -translate-x-1/2">
               <motion.div
                 key={tutorialStep}
                 initial={{ opacity: 0, y: -10, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.25 }}
-                className="relative rounded-[32px] border-4 border-amber-300 bg-white/95 px-6 py-4 text-center shadow-[0_14px_36px_rgba(0,0,0,0.35)]"
+                className="relative rounded-[28px] border-4 border-amber-300 bg-white/95 px-5 py-3 text-center shadow-[0_14px_36px_rgba(0,0,0,0.3)]"
               >
                 <span className="inline-block rounded-full bg-amber-100 px-3 py-0.5 font-display text-[11px] font-bold text-amber-900">
                   Panduan {tutorialStep + 1} / {TUTORIAL_STEPS.length}
                 </span>
-                <h2 className="mt-1.5 font-display text-xl font-bold text-[#4A2C1D] sm:text-2xl">
+                <h2 className="mt-1 font-display text-lg font-bold text-[#4A2C1D] sm:text-xl">
                   {TUTORIAL_STEPS[tutorialStep].title}
                 </h2>
-                <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-600 sm:text-sm">
+                <p className="mt-0.5 text-xs font-semibold leading-relaxed text-slate-600">
                   {TUTORIAL_STEPS[tutorialStep].text}
                 </p>
-                <div className="mt-3 flex items-center justify-center gap-2.5">
+                <div className="mt-2.5 flex items-center justify-center gap-2.5">
                   {tutorialStep < TUTORIAL_STEPS.length - 1 ? (
                     <button
                       type="button"
                       onClick={() => setTutorialStep((prev) => prev + 1)}
-                      className="btn-tactile inline-flex items-center gap-1 rounded-2xl bg-mamoru-sky px-5 py-2 font-display text-xs font-bold text-white shadow-[0_3px_0_#0096C7] sm:text-sm"
+                      className="btn-tactile inline-flex items-center gap-1 rounded-2xl bg-mamoru-sky px-5 py-1.5 font-display text-xs font-bold text-white shadow-[0_3px_0_#0096C7] sm:text-sm"
                     >
                       <span>Lanjut</span>
                       <ChevronRight className="h-4 w-4" />
@@ -786,36 +807,34 @@ export default function TeajiPlayPage() {
                     <button
                       type="button"
                       onClick={startCountdown}
-                      className="btn-tactile inline-flex items-center gap-1.5 rounded-2xl bg-mamoru-yellow px-6 py-2 font-display text-xs font-bold text-mamoru-ink shadow-[0_3px_0_#D97706] sm:text-sm"
+                      className="btn-tactile inline-flex items-center gap-1.5 rounded-2xl bg-mamoru-yellow px-6 py-1.5 font-display text-xs font-bold text-mamoru-ink shadow-[0_3px_0_#D97706] sm:text-sm"
                     >
                       <Play className="h-4 w-4 fill-current" />
                       <span>Ayo Mulai!</span>
                     </button>
                   )}
                 </div>
-                <div className="absolute -bottom-3 left-1/2 h-5 w-5 -translate-x-1/2 rotate-45 border-b-4 border-r-4 border-amber-300 bg-white" />
+                <div className="absolute -bottom-2.5 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-b-4 border-r-4 border-amber-300 bg-white" />
               </motion.div>
             </div>
           )}
 
           <div className="relative flex w-full flex-1 items-end justify-between pl-4 pr-0 sm:pl-12">
             <div className="relative z-30 hidden flex-col items-center sm:flex">
-              <div className="relative mb-[-2px] flex h-28 w-24 flex-col items-center justify-center rounded-b-[22px] rounded-t-[16px] border-[4px] border-[#3B2314] bg-[#FEF3C7]/20 shadow-[0_10px_24px_rgba(0,0,0,0.45)] backdrop-blur-xs">
-                <div className="absolute -top-5 left-4 flex h-8 w-8 -rotate-12 items-center justify-center rounded-lg border-[3px] border-[#3B2314] bg-mamoru-yellow shadow-xs">
-                  <Star className="h-4 w-4 fill-amber-600 text-amber-700" />
-                </div>
-                <div className="absolute -top-3 h-3.5 w-18 rounded-md border-[3px] border-[#3B2314] bg-[#D97706]" />
-                <div className="mt-1 flex items-center gap-1 rounded-xl border-2 border-[#582F0E]/30 bg-[#FFFDF8] px-3 py-1 shadow-xs">
-                  <Star className="h-4 w-4 fill-mamoru-yellow text-amber-500" />
-                  <span className="font-display text-lg font-bold text-[#4A2C1D]">
+              <div className="relative mb-[-6px] flex h-36 w-32 items-center justify-center lg:h-40 lg:w-36">
+                <img
+                  src={teajiTipJar}
+                  alt="Tip Jar"
+                  className="h-full w-full object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.35)]"
+                />
+                <div className="pointer-events-none absolute top-[41%] flex flex-col items-center">
+                  <span className="flex items-center gap-1 font-display text-lg font-bold leading-none text-[#582F0E]">
+                    <Star className="h-4 w-4 fill-mamoru-yellow text-amber-500" />
                     {totalScore}
                   </span>
                 </div>
-                <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-amber-100/90">
-                  Tip Jar
-                </span>
               </div>
-              <div className="h-2.5 w-24 rounded-full bg-black/35 blur-[2px]" />
+              <div className="h-2.5 w-28 rounded-full bg-black/30 blur-[2px]" />
             </div>
 
             <AnimatePresence mode="wait">
@@ -823,7 +842,7 @@ export default function TeajiPlayPage() {
                 key={`customer-${isTutorial ? "tut" : roundIndex}`}
                 initial={{ x: -80, opacity: 0 }}
                 animate={{
-                  x: 0,
+                  x: mascotMood === "angry" ? [0, -8, 8, -6, 6, 0] : 0,
                   opacity: 1,
                   y: mascotMood === "happy" ? [0, -10, 0] : 0,
                 }}
@@ -870,93 +889,26 @@ export default function TeajiPlayPage() {
               </motion.div>
             </AnimatePresence>
 
-            <div className="relative z-30 flex items-end gap-0">
-              <div className="relative flex flex-col items-center">
-                <div className="relative z-30 flex items-center">
-                  <div
-                    className={`flex h-6 w-20 origin-right items-center justify-between rounded-l-xl rounded-r-md border-[3px] border-[#3B2314] bg-gradient-to-b from-[#FDE68A] via-[#D97706] to-[#92400E] px-2 shadow-lg transition-transform duration-150 sm:h-7 sm:w-28 ${
-                      isPouring ? "-rotate-[26deg]" : "rotate-0"
-                    }`}
+            <div className="relative z-30 flex items-end">
+              <div className="relative flex flex-col items-end">
+                <div className="relative -mr-4 w-[300px] sm:w-[370px] lg:w-[420px]">
+                  <motion.div
+                    animate={
+                      isPouring ? { y: [0, 1.5, 0] } : { y: 0 }
+                    }
+                    transition={{
+                      repeat: isPouring ? Infinity : 0,
+                      duration: 0.25,
+                    }}
+                    className="relative"
                   >
-                    <span className="h-full w-1 bg-[#451A03]/40" />
-                    <span className="h-full w-1 bg-[#451A03]/40" />
-                    <span className="h-full w-1 bg-[#451A03]/40" />
-                  </div>
-
-                  <div className="relative flex flex-col items-center">
-                    <div className="flex items-center">
-                      <div className="h-3 w-4 rounded-l-full border-2 border-[#3B2314] bg-[#FBBF24]" />
-                      <div className="h-4 w-5 rounded-t-md border-2 border-[#3B2314] bg-[#D97706]" />
-                      <div className="h-3 w-4 rounded-r-full border-2 border-[#3B2314] bg-[#FBBF24]" />
-                    </div>
-                    <div className="h-11 w-11 rounded-xl border-[4px] border-[#3B2314] bg-gradient-to-b from-[#F59E0B] to-[#B45309] shadow-lg" />
-                    <div className="h-6 w-5 rounded-b-lg border-x-[3px] border-b-[3px] border-[#3B2314] bg-[#92400E]" />
-                  </div>
-
-                  <div className="h-7 w-14 border-y-[4px] border-[#3B2314] bg-gradient-to-b from-[#F59E0B] to-[#B45309] sm:w-20" />
-                  <div className="h-14 w-5 rounded-l-full border-y-[4px] border-l-[4px] border-[#3B2314] bg-[#D97706]" />
-                </div>
-
-                <div className="relative flex flex-col items-center pr-14 sm:pr-20">
-                  <div className="pointer-events-none relative -mt-1 flex h-14 w-full justify-center sm:h-16">
-                    {isPouring && (
-                      <div className="h-[calc(100%+210px)] w-3.5 bg-gradient-to-b from-[#FEF3C7] via-[#F59E0B] to-[#D97706] shadow-[0_0_18px_rgba(251,191,36,0.85)]" />
-                    )}
-                  </div>
-
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={`cup-${isTutorial ? "tut" : roundIndex}`}
-                      initial={{ x: 60, opacity: 0 }}
-                      animate={{ x: 0, opacity: 1 }}
-                      exit={{ x: -60, opacity: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="flex flex-col items-center"
-                    >
-                      <div
-                        className={`relative z-20 overflow-hidden rounded-t-xl border-[5px] border-[#FDE68A]/90 bg-white/15 shadow-[0_14px_30px_rgba(0,0,0,0.45)] backdrop-blur-[2px] ${currentRound.cupClass}`}
-                      >
-                        <div className="pointer-events-none absolute inset-y-3 left-2.5 z-30 w-2 rounded-full bg-white/25" />
-
-                        <div
-                          className="absolute inset-x-0 z-20 border-t-[4px] border-dashed border-[#80ED99] shadow-[0_0_8px_rgba(128,237,153,0.9)]"
-                          style={{ bottom: `${targetPct}%` }}
-                        >
-                          <span className="absolute -top-6 right-1.5 rounded-full bg-[#22C55E] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                            {currentRound.target}
-                          </span>
-                        </div>
-
-                        <div
-                          className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#78350F] via-[#D97706] to-[#FBBF24] transition-all duration-75"
-                          style={{ height: `${fillPct}%` }}
-                        >
-                          <div className="h-4 w-full rounded-b-md bg-gradient-to-b from-[#FFFBEB] to-[#FEF3C7]/90" />
-                          <div className="absolute inset-x-3 bottom-2 flex justify-around">
-                            <span className="h-3.5 w-3.5 rounded-full bg-[#29150E]" />
-                            <span className="h-3.5 w-3.5 rounded-full bg-[#29150E]" />
-                            <span className="h-3.5 w-3.5 rounded-full bg-[#29150E]" />
-                            <span className="h-3.5 w-3.5 rounded-full bg-[#29150E]" />
-                          </div>
-                        </div>
-
-                        <div className="relative z-10 flex h-full items-center justify-center">
-                          <span className="rounded-xl bg-[#241612]/75 px-2.5 py-0.5 font-display text-2xl font-bold text-white">
-                            {Math.round(fillLevel)}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="h-2.5 w-32 rounded-full bg-black/40 blur-[2px]" />
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              </div>
-
-              <div className="relative hidden flex-col items-end sm:flex">
-                <div className="relative mb-6 flex flex-col items-end">
-                  <div className="flex h-60 w-20 flex-col items-center justify-center rounded-l-3xl border-y-[4px] border-l-[4px] border-[#3B2314] bg-gradient-to-b from-[#FEF3C7] via-[#FDE68A] to-[#F59E0B] shadow-2xl">
+                    <img
+                      src={teajiDispenser}
+                      alt="Mesin Keran Teaji"
+                      className="w-full object-contain drop-shadow-[0_14px_24px_rgba(45,22,8,0.4)]"
+                    />
                     <span
-                      className="font-display text-2xl font-bold tracking-[0.26em] text-[#4A2C1D]"
+                      className="pointer-events-none absolute right-[20%] top-[13%] font-display text-2xl font-bold tracking-[0.28em] text-[#582F0E] sm:text-3xl"
                       style={{
                         writingMode: "vertical-rl",
                         textOrientation: "upright",
@@ -964,38 +916,97 @@ export default function TeajiPlayPage() {
                     >
                       TEAJI
                     </span>
-                  </div>
-                  <div className="mr-4 h-7 w-7 rounded-bl-2xl border-b-[5px] border-l-[5px] border-[#3B2314] bg-[#B45309]" />
+                  </motion.div>
+
+                  {isPouring && (
+                    <div className="pointer-events-none absolute left-[8.5%] top-[80%] z-10 h-[280px] w-3.5 -translate-x-1/2 rounded-b-full bg-gradient-to-b from-[#FEF3C7] via-[#F59E0B] to-[#D97706] shadow-[0_0_18px_rgba(251,191,36,0.9)]" />
+                  )}
                 </div>
 
-                <div className="mr-4 flex flex-col items-center">
-                  <div
-                    className={`relative flex h-26 w-26 flex-col items-center justify-center rounded-full border-[5px] border-[#3B2314] bg-[#1F1410] text-white shadow-2xl ring-4 ring-[#FDE68A]/80 ${
-                      timeLeft <= 8 && isPlaying ? "animate-pulse" : ""
-                    }`}
-                  >
-                    <div className="absolute -top-4 h-3.5 w-8 rounded-t-md border-2 border-[#3B2314] bg-[#F59E0B]" />
-                    <div className="absolute -right-2.5 top-2 h-3.5 w-3.5 rotate-45 rounded-xs border-2 border-[#3B2314] bg-[#D97706]" />
-                    <span className="font-display text-3xl font-bold leading-none">
-                      {timeLeft}
-                    </span>
-                    <span className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-amber-300">
-                      Detik
-                    </span>
+                <div className="relative -mt-6 flex w-full items-end justify-between pr-4 sm:-mt-8 sm:pr-6">
+                  <div className="relative -ml-8 flex flex-col items-center sm:-ml-10">
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={`cup-${isTutorial ? "tut" : roundIndex}`}
+                        initial={{ x: 60, opacity: 0 }}
+                        animate={{ x: 0, opacity: 1 }}
+                        exit={{ x: -60, opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                        className="flex flex-col items-center"
+                      >
+                        <div
+                          className={`relative z-20 overflow-hidden rounded-t-xl border-[5px] border-[#FFF7E0] bg-white/20 shadow-[0_14px_30px_rgba(45,22,8,0.38)] backdrop-blur-[2px] ${currentRound.cupClass}`}
+                        >
+                          <div className="pointer-events-none absolute inset-y-3 left-2.5 z-30 w-2 rounded-full bg-white/35" />
+                          <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-2 bg-white/30" />
+
+                          <div
+                            className="absolute inset-x-0 z-20 border-t-[4px] border-dashed border-[#4ADE80] shadow-[0_0_8px_rgba(74,222,128,0.95)]"
+                            style={{ bottom: `${targetPct}%` }}
+                          >
+                            <span className="absolute -top-6 right-1.5 rounded-full bg-[#16A34A] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                              {currentRound.target}
+                            </span>
+                          </div>
+
+                          <div
+                            className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#78350F] via-[#D97706] to-[#FBBF24] transition-all duration-75"
+                            style={{ height: `${fillPct}%` }}
+                          >
+                            <div className="h-4 w-full rounded-b-md bg-gradient-to-b from-[#FFFBEB] to-[#FEF3C7]/90" />
+                            <div className="absolute inset-x-3 bottom-2 flex justify-around">
+                              <span className="h-3.5 w-3.5 rounded-full bg-[#29150E]" />
+                              <span className="h-3.5 w-3.5 rounded-full bg-[#29150E]" />
+                              <span className="h-3.5 w-3.5 rounded-full bg-[#29150E]" />
+                              <span className="h-3.5 w-3.5 rounded-full bg-[#29150E]" />
+                            </div>
+                          </div>
+
+                          <div className="relative z-10 flex h-full items-center justify-center">
+                            <span className="rounded-xl bg-[#241612]/75 px-2.5 py-0.5 font-display text-2xl font-bold text-white">
+                              {Math.round(fillLevel)}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="h-2.5 w-32 rounded-full bg-black/35 blur-[2px]" />
+                      </motion.div>
+                    </AnimatePresence>
                   </div>
-                  <div className="mt-0.5 h-2.5 w-22 rounded-full bg-black/40 blur-[2px]" />
+
+                  <div className="hidden flex-col items-center sm:flex">
+                    <div
+                      className={`relative mb-[-6px] flex h-32 w-32 items-center justify-center lg:h-36 lg:w-36 ${
+                        timeLeft <= 8 && isPlaying ? "animate-pulse" : ""
+                      }`}
+                    >
+                      <img
+                        src={teajiStopwatch}
+                        alt="Stopwatch"
+                        className="h-full w-full object-contain drop-shadow-[0_10px_16px_rgba(45,22,8,0.38)]"
+                      />
+                      <div className="pointer-events-none absolute left-[46%] top-[57%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-white">
+                        <span className="font-display text-3xl font-bold leading-none">
+                          {timeLeft}
+                        </span>
+                        <span className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-amber-300">
+                          Detik
+                        </span>
+                      </div>
+                    </div>
+                    <div className="mt-0.5 h-2.5 w-24 rounded-full bg-black/35 blur-[2px]" />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="relative z-30">
-            <div className="h-7 border-t-[4px] border-[#4A2C1D] bg-gradient-to-b from-[#D49B6A] via-[#BA7F4E] to-[#9E6537]" />
+            <div className="h-7 border-t-[5px] border-[#F1C48F] bg-gradient-to-b from-[#9E5B2D] via-[#844920] to-[#6B3917] shadow-[0_-6px_18px_rgba(45,22,8,0.35)]" />
             <div
-              className="h-16 border-t-[4px] border-[#3B2314] shadow-[0_-8px_24px_rgba(0,0,0,0.5)] sm:h-20"
+              className="h-16 border-t-[4px] border-[#4A250E] shadow-[0_-4px_20px_rgba(0,0,0,0.4)] sm:h-20"
               style={{
                 background:
-                  "repeating-linear-gradient(180deg, #8A4F24 0px, #8A4F24 14px, #723E19 14px, #723E19 18px)",
+                  "repeating-linear-gradient(180deg, #633315 0px, #633315 16px, #51280F 16px, #51280F 20px)",
               }}
             >
               <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-6 sm:hidden">
