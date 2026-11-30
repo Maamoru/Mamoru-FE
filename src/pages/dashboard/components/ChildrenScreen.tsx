@@ -117,7 +117,7 @@ export function ChildrenScreen({
           barColor: "bg-mamoru-grass",
           insight: "Kontrol tekanan tombol dan ketepatan gerak tangan.",
           gameMode: "TEAJI" as GameMode,
-          gameTitle: "Game 1 · Teaji",
+          gameTitle: "Kedai Teaji",
         },
         {
           key: "fokus",
@@ -126,7 +126,7 @@ export function ChildrenScreen({
           barColor: "bg-mamoru-sky",
           insight: "Menjaga perhatian pada target gelas dan instruksi mascot.",
           gameMode: "TEAJI" as GameMode,
-          gameTitle: "Game 1 · Teaji",
+          gameTitle: "Kedai Teaji",
         },
         {
           key: "sekuensiasi",
@@ -135,7 +135,7 @@ export function ChildrenScreen({
           barColor: "bg-mamoru-purple",
           insight: "Memahami urutan permintaan dan langkah permainan.",
           gameMode: "FEED_MASCOT" as GameMode,
-          gameTitle: "Game 2 · Feed 3 Mascot",
+          gameTitle: "Pesta Makan",
         },
         {
           key: "warna",
@@ -144,7 +144,7 @@ export function ChildrenScreen({
           barColor: "bg-mamoru-yellow",
           insight: "Mengenali 4 warna tombol makanan dan angka target.",
           gameMode: "FEED_MASCOT" as GameMode,
-          gameTitle: "Game 2 · Feed 3 Mascot",
+          gameTitle: "Pesta Makan",
         },
       ]
     : [];
@@ -514,8 +514,8 @@ export function ChildrenScreen({
               </div>
               {selectedChild.sessions.length === 0 ? (
                 <p className="text-xs text-slate-500">
-                  Belum ada sesi permainan tercatat. Yuk main Teaji, Feed 3
-                  Mascot, atau Color Train!
+                  Belum ada sesi permainan tercatat. Yuk main Kedai Teaji, Pesta
+                  Makan, atau Gerbong Warna!
                 </p>
               ) : (
                 <div className="space-y-2.5">
@@ -636,9 +636,9 @@ export function ChildrenScreen({
               {(
                 [
                   ["ALL", "Semua"],
-                  ["TEAJI", "Teaji"],
-                  ["FEED_MASCOT", "Feed 3 Mascot"],
-                  ["COLOR_TRAIN", "Color Train"],
+                  ["TEAJI", "Kedai Teaji"],
+                  ["FEED_MASCOT", "Pesta Makan"],
+                  ["COLOR_TRAIN", "Gerbong Warna"],
                 ] as const
               ).map(([key, label]) => (
                 <button

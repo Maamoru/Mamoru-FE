@@ -50,7 +50,7 @@ const TUTORIAL_CONTENT: Record<
   }
 > = {
   TEAJI: {
-    title: "Teaji Bar",
+    title: "Kedai Teaji",
     accentPill: "bg-amber-100 text-amber-900",
     ctaClass: "bg-mamoru-yellow text-mamoru-ink shadow-[0_5px_0_#D97706]",
     cardBorder: "border-[#8D5524]",
@@ -82,7 +82,7 @@ const TUTORIAL_CONTENT: Record<
     ],
   },
   FEED_MASCOT: {
-    title: "Feed 3 Mascot",
+    title: "Pesta Makan",
     accentPill: "bg-emerald-100 text-emerald-800",
     ctaClass: "bg-mamoru-grass text-white shadow-[0_5px_0_#3E8800]",
     cardBorder: "border-white",
@@ -114,7 +114,7 @@ const TUTORIAL_CONTENT: Record<
     ],
   },
   COLOR_TRAIN: {
-    title: "Color Train",
+    title: "Gerbong Warna",
     accentPill: "bg-purple-100 text-purple-800",
     ctaClass: "bg-mamoru-purple text-white shadow-[0_5px_0_#7B2CBF]",
     cardBorder: "border-white",

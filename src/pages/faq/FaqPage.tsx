@@ -18,7 +18,7 @@ const FAQ_ITEMS = [
   {
     question: "Permainan apa saja yang tersedia di Mamoru?",
     answer:
-      "Ketiga permainan Mamoru — Teaji, Feed 3 Mascot, dan Color Train — semuanya sudah aktif dan dapat dimainkan layar penuh bersama pendamping.",
+      "Ketiga permainan Mamoru — Kedai Teaji, Pesta Makan, dan Gerbong Warna — semuanya sudah aktif dan dapat dimainkan layar penuh bersama pendamping.",
   },
   {
     question: "Apakah hasil activity insights Mamoru merupakan diagnosis medis?",

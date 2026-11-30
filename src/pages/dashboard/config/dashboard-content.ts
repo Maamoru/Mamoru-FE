@@ -54,15 +54,15 @@ export const MASCOT_LABEL_MAP: Record<MascotType, string> = {
 };
 
 export const GAME_MODE_LABEL: Record<GameMode, string> = {
-  TEAJI: "Game 1 · Teaji",
-  FEED_MASCOT: "Game 2 · Feed 3 Mascot",
-  COLOR_TRAIN: "Game 3 · Color Train",
+  TEAJI: "Kedai Teaji",
+  FEED_MASCOT: "Pesta Makan",
+  COLOR_TRAIN: "Gerbong Warna",
 };
 
 export const DASHBOARD_GAMES: DashboardGameCard[] = [
   {
     id: "TEAJI",
-    title: "Game 1 · Teaji",
+    title: "Kedai Teaji",
     interactionMode: "PRESS",
     mascot: "GIRAFFE",
     mascotLabel: "5 Ronde · 30 Detik",
@@ -80,7 +80,7 @@ export const DASHBOARD_GAMES: DashboardGameCard[] = [
   },
   {
     id: "FEED_MASCOT",
-    title: "Game 2 · Feed 3 Mascot",
+    title: "Pesta Makan",
     interactionMode: "SELECT",
     mascot: "DINO",
     mascotLabel: "3 Ronde · 5 Permintaan",
@@ -101,7 +101,7 @@ export const DASHBOARD_GAMES: DashboardGameCard[] = [
   },
   {
     id: "COLOR_TRAIN",
-    title: "Game 3 · Color Train",
+    title: "Gerbong Warna",
     interactionMode: "MOVE",
     mascot: "KOALA",
     mascotLabel: "3 Kereta · 5 Gerbong",
@@ -167,7 +167,7 @@ export const FOOD_BUTTONS = [
 
 export const INTEREST_OPTIONS = [
   { id: "hewan", label: "Hewan & Alam", image: leaf },
-  { id: "minuman", label: "Toko Teaji", image: teajiDrinkYellow },
+  { id: "minuman", label: "Kedai Teaji", image: teajiDrinkYellow },
   { id: "gerak", label: "Gerak Aktif", image: skillMotorik },
   { id: "warna", label: "Warna & Bentuk", image: skillWarna },
   { id: "kereta", label: "Kereta & Pola", image: trainGiraffe },
@@ -178,19 +178,19 @@ export const BADGES_CATALOG = [
     id: "sahabat-jerapah",
     name: "Sahabat Teaji",
     image: badgeTeaji,
-    desc: "Menyelesaikan sesi Game 1 Teaji",
+    desc: "Menyelesaikan sesi Kedai Teaji",
   },
   {
     id: "pelompat-lincah",
     name: "Penjaga 3 Mascot",
     image: skillWarna,
-    desc: "Menyelesaikan sesi Game 2 Feed 3 Mascot",
+    desc: "Menyelesaikan sesi Pesta Makan",
   },
   {
     id: "juara-gerbong",
     name: "Masinis Cilik",
     image: skillMotorik,
-    desc: "Siap menyambut Game 3 Color Train",
+    desc: "Menyelesaikan sesi Gerbong Warna",
   },
   {
     id: "rajin-5-hari",

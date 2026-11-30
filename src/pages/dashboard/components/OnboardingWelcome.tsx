@@ -98,7 +98,7 @@ export function OnboardingWelcome({
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-mamoru-grass text-white">
                   3
                 </span>
-                <span>Langsung main Teaji &amp; Feed 3 Mascot!</span>
+                <span>Langsung main Kedai Teaji, Pesta Makan &amp; Gerbong Warna!</span>
               </div>
             </div>
           </div>

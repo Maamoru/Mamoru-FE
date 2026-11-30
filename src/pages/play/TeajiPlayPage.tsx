@@ -704,7 +704,7 @@ export default function TeajiPlayPage() {
         onRestart={handleRestart}
         onConfirmExit={() => navigate("/dashboard")}
         childName={child?.name}
-        gameTitle="Teaji Bar"
+        gameTitle="Kedai Teaji"
         scoreLabel={`${totalScore} / 50`}
         timeLeft={timeLeft}
       />
@@ -754,7 +754,7 @@ export default function TeajiPlayPage() {
         <div className="relative z-40 flex flex-1 items-center justify-center p-4 sm:p-6">
           <div className="w-full max-w-xl rounded-[36px] border-4 border-[#8D5524] bg-[#FFFDF8] p-6 text-center shadow-2xl sm:p-8">
             <span className="inline-block rounded-full bg-amber-100 px-4 py-1 font-display text-xs font-bold text-amber-900">
-              Cek Sesi · Teaji Bar
+              Cek Sesi · Kedai Teaji
             </span>
             <h1 className="mt-3 font-display text-3xl font-bold text-[#4A2C1D]">
               Siapa yang Akan Bermain?
@@ -836,7 +836,7 @@ export default function TeajiPlayPage() {
             </h2>
             <p className="mt-1.5 text-sm text-slate-500">
               {deviceReady
-                ? `Halo ${child?.name ?? "Juara"}, yuk masuk ke Bar Teaji!`
+                ? `Halo ${child?.name ?? "Juara"}, yuk masuk ke Kedai Teaji!`
                 : "Menyiapkan koneksi tombol interaktif Mamoru."}
             </p>
           </div>

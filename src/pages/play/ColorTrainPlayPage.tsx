@@ -580,7 +580,7 @@ export default function ColorTrainPlayPage() {
         onRestart={handleRestart}
         onConfirmExit={() => navigate("/dashboard")}
         childName={child?.name}
-        gameTitle="Color Train"
+        gameTitle="Gerbong Warna"
         scoreLabel={`${Math.max(0, score)} / 150`}
         timeLeft={timeLeft}
       />
@@ -642,7 +642,7 @@ export default function ColorTrainPlayPage() {
         <div className="relative z-40 flex flex-1 items-center justify-center p-4 sm:p-6">
           <div className="w-full max-w-xl rounded-[36px] border-4 border-sky-200 bg-[#FFFDF8] p-6 text-center shadow-2xl sm:p-8">
             <span className="inline-block rounded-full bg-sky-100 px-4 py-1 font-display text-xs font-bold text-sky-800">
-              Cek Sesi · Stasiun Color Train
+              Cek Sesi · Gerbong Warna
             </span>
             <h1 className="mt-3 font-display text-3xl font-bold text-mamoru-ink">
               Siapa yang Akan Bermain?

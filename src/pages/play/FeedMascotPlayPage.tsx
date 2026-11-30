@@ -498,7 +498,7 @@ export default function FeedMascotPlayPage() {
         onRestart={handleRestart}
         onConfirmExit={() => navigate("/dashboard")}
         childName={child?.name}
-        gameTitle="Feed 3 Mascot"
+        gameTitle="Pesta Makan"
         scoreLabel={`${Math.max(0, score)} / 60`}
         timeLeft={timeLeft}
       />
@@ -574,7 +574,7 @@ export default function FeedMascotPlayPage() {
         <div className="relative z-40 flex flex-1 items-center justify-center p-4 sm:p-6">
           <div className="w-full max-w-xl rounded-[36px] border-4 border-emerald-200 bg-[#FFFDF8] p-6 text-center shadow-2xl sm:p-8">
             <span className="inline-block rounded-full bg-emerald-100 px-4 py-1 font-display text-xs font-bold text-emerald-800">
-              Cek Sesi · Restoran 3 Maskot
+              Cek Sesi · Pesta Makan
             </span>
             <h1 className="mt-3 font-display text-3xl font-bold text-mamoru-ink">
               Siapa yang Akan Bermain?
