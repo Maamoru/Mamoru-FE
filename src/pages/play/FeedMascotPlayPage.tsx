@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Bot, RotateCcw } from "lucide-react";
+import { ArrowLeft, Bot, RotateCcw, Star } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useMutationRecordGameSession, useQueryGetChildren } from "@/api";
-import { angryGif, chewingGif, happyGif, logoFull, waitingGif } from "@/assets";
+import { angryGif, chewingGif, happyGif, waitingGif } from "@/assets";
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
 import type { MascotType } from "@/types";
@@ -56,9 +56,6 @@ export default function FeedMascotPlayPage() {
     "waiting",
   );
   const [isAutoDemo, setIsAutoDemo] = useState(true);
-  const [feedback, setFeedback] = useState(
-    "Mode Auto Demo aktif! Klik Mode Manual atau tekan tombol warna fisik (1–4) kapan saja.",
-  );
   const [isFinished, setIsFinished] = useState(false);
 
   const startedAtRef = useRef(Date.now());
@@ -86,7 +83,7 @@ export default function FeedMascotPlayPage() {
       recordGameMutation.mutate({
         childId: child.id,
         gameMode: "FEED_MASCOT",
-        score: finalScore,
+        score: Math.max(0, finalScore),
         maxScore: TOTAL_ROUNDS * REQUESTS_PER_ROUND * 4,
         accuracy,
         durationSeconds,
@@ -107,9 +104,6 @@ export default function FeedMascotPlayPage() {
     setAttemptCount(0);
     setMood("waiting");
     setIsFinished(false);
-    setFeedback(
-      "Tekan tombol fisik warna makanan yang diminta mascot (atau tombol 1–4)!",
-    );
   }
 
   useEffect(() => {
@@ -145,11 +139,13 @@ export default function FeedMascotPlayPage() {
         setScore(nextScore);
         setCorrectCount(nextCorrect);
         setMood("eating");
-        setFeedback("Benar! Mascot senang makan (+4 poin)");
 
         if (requestIndex + 1 >= REQUESTS_PER_ROUND) {
           if (roundNumber >= TOTAL_ROUNDS) {
-            finishGame(nextScore, nextCorrect, nextAttempts);
+            window.setTimeout(
+              () => finishGame(nextScore, nextCorrect, nextAttempts),
+              500,
+            );
           } else {
             window.setTimeout(() => {
               setRoundNumber((prev) => prev + 1);
@@ -157,19 +153,17 @@ export default function FeedMascotPlayPage() {
               setRequestIndex(0);
               setTimeLeft((prev) => prev + SECONDS_PER_ROUND);
               setMood("waiting");
-              setFeedback("Ronde berikutnya! Sisa waktu ditambahkan +20 detik!");
             }, 600);
           }
         } else {
           window.setTimeout(() => {
             setRequestIndex((prev) => prev + 1);
             setMood("waiting");
-          }, 450);
+          }, 480);
         }
       } else {
         setScore((prev) => prev - 4);
         setMood("angry");
-        setFeedback("Ups, bukan makanan itu (-4 poin). Coba pilih lagi!");
         window.setTimeout(() => {
           setMood("waiting");
         }, 550);
@@ -219,6 +213,7 @@ export default function FeedMascotPlayPage() {
       if (isFinished) return;
       const matched = FOOD_BUTTONS.find((btn) => btn.keyHint === event.key);
       if (matched) {
+        setIsAutoDemo(false);
         handleSelectFood(matched.id);
       }
     }
@@ -242,148 +237,141 @@ export default function FeedMascotPlayPage() {
   const targetFoodMeta = FOOD_BUTTONS.find((b) => b.id === currentRequest.food);
 
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-b from-emerald-50 via-white to-sky-50">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-emerald-200/70 bg-white/90 px-6 py-4 backdrop-blur-sm">
-        <div className="flex items-center gap-4">
+    <div className="relative flex h-[100dvh] w-screen flex-col overflow-hidden bg-gradient-to-b from-[#8CE0FF] via-[#D6F5FF] to-[#E9FCD8] select-none">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%] rounded-t-[48%] bg-[#5BC604]" />
+
+      <div className="relative z-30 flex items-start justify-between px-4 pt-4 sm:px-8 sm:pt-5">
+        <div className="flex items-center gap-3">
           <Link
             to="/dashboard"
-            className="inline-flex items-center gap-2 rounded-2xl bg-slate-100 px-4 py-2 font-display text-sm font-bold text-mamoru-ink transition hover:bg-slate-200"
+            aria-label="Kembali ke Dashboard"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-white/80 bg-white/90 text-mamoru-ink shadow-sm transition hover:bg-white"
           >
-            <ArrowLeft className="h-4 w-4" />
-            Keluar
+            <ArrowLeft className="h-5 w-5" />
           </Link>
-          <img
-            src={logoFull}
-            alt="Mamoru"
-            className="hidden h-8 w-auto object-contain sm:block"
-          />
+          <div className="rounded-2xl border-4 border-white bg-mamoru-coral px-4 py-1.5 text-center text-white shadow-md">
+            <span className="block text-[10px] font-bold uppercase tracking-widest text-white/85">
+              Waktu
+            </span>
+            <span className="font-display text-2xl font-bold leading-none">
+              {timeLeft}s
+            </span>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setIsAutoDemo((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-2xl border-2 px-3.5 py-2 font-display text-xs font-bold shadow-sm transition ${
               isAutoDemo
-                ? "bg-mamoru-grass text-white shadow-2xs"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "border-emerald-700 bg-mamoru-grass text-white"
+                : "border-white bg-white/90 text-mamoru-ink"
             }`}
           >
-            <Bot className="h-3.5 w-3.5" />
-            {isAutoDemo ? "Auto Demo: ON" : "Mode Manual"}
+            <Bot className="h-4 w-4" />
+            <span>{isAutoDemo ? "Auto" : "Manual"}</span>
           </button>
 
-          <span className="rounded-2xl bg-emerald-100 px-4 py-1.5 font-display text-base font-bold text-emerald-900">
-            Ronde {roundNumber} / {TOTAL_ROUNDS} · {requestIndex + 1}/
-            {REQUESTS_PER_ROUND}
-          </span>
-          <span className="rounded-2xl bg-mamoru-sky px-4 py-1.5 font-display text-base font-bold text-white">
-            Skor: {score} / 60
-          </span>
-          <span className="rounded-2xl bg-mamoru-coral px-4 py-1.5 font-display text-lg font-bold text-white">
-            {timeLeft}s
-          </span>
+          <div className="rounded-2xl border-4 border-white bg-mamoru-yellow px-4 py-1.5 text-mamoru-ink shadow-md">
+            <span className="flex items-center gap-1.5 font-display text-lg font-bold">
+              <Star className="h-4 w-4 fill-current" />
+              {score} / 60
+            </span>
+          </div>
         </div>
-      </header>
+      </div>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-6 py-10">
-        {isFinished ? (
-          <div className="w-full max-w-lg rounded-[36px] border-4 border-emerald-200 bg-white p-10 text-center shadow-xl">
+      {isFinished ? (
+        <div className="relative z-30 flex flex-1 items-center justify-center p-6">
+          <div className="w-full max-w-md rounded-[36px] border-4 border-white bg-white p-8 text-center shadow-2xl">
             <img
               src={happyGif}
-              alt="Mascot gembira"
-              className="mx-auto h-40 w-40 rounded-3xl object-contain"
+              alt="Mascot senang"
+              className="mx-auto h-36 w-36 object-contain"
             />
-            <h1 className="mt-4 font-display text-4xl font-bold text-mamoru-ink">
-              Keren Sekali, {child?.name ?? "Juara"}!
+            <h1 className="mt-3 font-display text-3xl font-bold text-mamoru-ink">
+              Semua Mascot Kenyang!
             </h1>
-            <p className="mt-2 text-base font-semibold text-slate-600">
-              Skor akhir Game 2 · Feed 3 Mascot:{" "}
-              <strong className="text-emerald-700">{score} / 60 poin</strong>
+            <p className="mt-2 text-sm text-slate-600">
+              {child ? `${child.name} berhasil` : "Kamu berhasil"} memberi makan{" "}
+              <strong>{correctCount} kali</strong> dengan skor{" "}
+              <strong>{score} / 60</strong>.
             </p>
-            <p className="mt-1 text-xs font-bold text-slate-500">
-              {recordGameMutation.isPending
-                ? "Menyimpan sesi ke PostgreSQL..."
-                : "Sesi, bintang, dan progres pilar sudah tersimpan!"}
-            </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <button
                 type="button"
                 onClick={handleRestart}
-                className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl bg-mamoru-grass px-7 py-3.5 font-display text-base font-bold text-white shadow-[0_5px_0_#3E8800]"
+                className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl bg-mamoru-grass px-6 py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_#3E8800]"
               >
                 <RotateCcw className="h-4 w-4" />
-                Main Lagi
+                <span>Main Lagi</span>
               </button>
               <Link
                 to="/dashboard"
-                className="btn-tactile inline-flex items-center justify-center rounded-2xl bg-mamoru-sky px-7 py-3.5 font-display text-base font-bold text-white shadow-[0_5px_0_#0096C7]"
+                className="inline-flex items-center justify-center rounded-2xl bg-slate-100 px-6 py-3 font-display text-sm font-bold text-slate-700"
               >
-                Kembali ke Dashboard
+                Dashboard
               </Link>
             </div>
           </div>
-        ) : (
-          <div className="w-full space-y-8 text-center">
-            <div className="flex flex-col items-center justify-center gap-6 sm:flex-row">
-              <div className="rounded-[36px] border-4 border-white bg-white p-4 shadow-md">
-                <img
-                  src={activeGif}
-                  alt="Animasi mascot Mamoru"
-                  className="h-52 w-52 rounded-3xl object-contain sm:h-60 sm:w-60"
-                />
-              </div>
-
+        </div>
+      ) : (
+        <div className="relative z-20 flex flex-1 flex-col justify-between px-4 pb-5 pt-2 sm:px-8">
+          <div className="flex flex-1 flex-col items-center justify-center">
+            <div className="relative mb-3 flex items-center gap-3 rounded-3xl border-4 border-white bg-white/95 px-6 py-3 shadow-lg">
               {targetFoodMeta && (
-                <div className="flex items-center gap-4 rounded-[32px] border-4 border-sky-200 bg-white px-7 py-6 shadow-md">
-                  <img
-                    src={targetFoodMeta.image}
-                    alt={targetFoodMeta.label}
-                    className="h-20 w-20 object-contain"
-                  />
-                  <div className="text-left">
-                    <p className="text-sm font-bold text-slate-500">
-                      {MASCOT_LABEL_MAP[currentRequest.mascot]} meminta:
-                    </p>
-                    <p className="font-display text-3xl font-bold text-mamoru-ink">
-                      {targetFoodMeta.label}
-                    </p>
-                    <span className="mt-1 inline-block rounded-full bg-sky-50 px-3 py-0.5 text-xs font-bold text-mamoru-sky">
-                      Tekan tombol {targetFoodMeta.colorName}
-                    </span>
-                  </div>
-                </div>
+                <img
+                  src={targetFoodMeta.image}
+                  alt={targetFoodMeta.label}
+                  className="h-12 w-12 object-contain"
+                />
               )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {FOOD_BUTTONS.map((btn) => (
-                <button
-                  key={btn.id}
-                  type="button"
-                  onClick={() => handleSelectFood(btn.id)}
-                  className={`btn-tactile flex flex-col items-center gap-2 rounded-3xl border-2 p-5 font-display font-bold ${btn.buttonClass}`}
-                >
-                  <img
-                    src={btn.image}
-                    alt={btn.label}
-                    className="h-16 w-16 rounded-2xl bg-white/95 p-1.5 object-contain"
-                  />
-                  <span className="text-lg">{btn.label}</span>
-                  <span className="text-xs opacity-90">
-                    Tombol {btn.colorName} ({btn.keyHint})
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-mamoru-sky">
+                  Ronde {roundNumber}/{TOTAL_ROUNDS} · Permintaan{" "}
+                  {requestIndex + 1}/{REQUESTS_PER_ROUND}
+                </p>
+                <p className="font-display text-xl font-bold text-mamoru-ink sm:text-2xl">
+                  {MASCOT_LABEL_MAP[currentRequest.mascot]} mau{" "}
+                  <span className="text-mamoru-grass">
+                    {targetFoodMeta?.label}
                   </span>
-                </button>
-              ))}
+                  !
+                </p>
+              </div>
+              <div className="absolute -bottom-2.5 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-white" />
             </div>
 
-            <p className="min-h-[24px] text-base font-bold text-slate-600">
-              {feedback}
-            </p>
+            <img
+              src={activeGif}
+              alt="Mascot Mamoru"
+              className="h-44 w-44 object-contain drop-shadow-md sm:h-56 sm:w-56"
+            />
           </div>
-        )}
-      </main>
+
+          <div className="mx-auto grid w-full max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            {FOOD_BUTTONS.map((food) => (
+              <button
+                key={food.id}
+                type="button"
+                onClick={() => {
+                  setIsAutoDemo(false);
+                  handleSelectFood(food.id);
+                }}
+                className={`btn-tactile flex flex-col items-center gap-1.5 rounded-3xl border-2 px-3 py-3.5 font-display text-sm font-bold sm:py-4 sm:text-base ${food.buttonClass}`}
+              >
+                <img
+                  src={food.image}
+                  alt={food.label}
+                  className="h-11 w-11 object-contain drop-shadow-xs sm:h-12 sm:w-12"
+                />
+                <span>{food.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
