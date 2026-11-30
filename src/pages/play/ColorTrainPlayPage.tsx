@@ -1,15 +1,32 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { RotateCcw, Star } from "lucide-react";
+import {
+  Check,
+  ChevronRight,
+  Clock,
+  Play,
+  RotateCcw,
+  Star,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useMutationRecordGameSession, useQueryGetChildren } from "@/api";
+import {
+  useMutationRecordGameSession,
+  useQueryGetChildren,
+  useQueryGetSettings,
+} from "@/api";
 import {
   ballBlue,
   ballGreen,
   ballRed,
+  teajiGiraffeHappy,
+  teajiGiraffeSad,
+  teajiGiraffeWatching,
   trainDino,
   trainGiraffe,
   trainKoala,
+  trainStationBg,
   wagonBlue,
   wagonEmpty,
   wagonGreen,
@@ -17,10 +34,10 @@ import {
 } from "@/assets";
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
-import { GameSessionControls, GameTutorial } from "./components";
+import { MascotAvatar } from "../dashboard/components";
+import { GameSessionControls } from "./components";
 
 type BallColor = "RED" | "GREEN" | "BLUE";
-
 type BallPool = Record<BallColor, number>;
 
 interface WagonSlot {
@@ -42,6 +59,7 @@ const BALL_OPTIONS: Array<{
   ballImg: string;
   wagonImg: string;
   btnClass: string;
+  badgeClass: string;
   dotClass: string;
 }> = [
   {
@@ -52,7 +70,8 @@ const BALL_OPTIONS: Array<{
     ballImg: ballRed,
     wagonImg: wagonRed,
     btnClass:
-      "bg-mamoru-coral text-white border-rose-400 shadow-[0_6px_0_#D62828]",
+      "bg-mamoru-coral text-white border-rose-300 shadow-[0_5px_0_#BE123C]",
+    badgeClass: "bg-rose-100 text-rose-700 border-rose-300",
     dotClass: "bg-mamoru-coral",
   },
   {
@@ -63,7 +82,8 @@ const BALL_OPTIONS: Array<{
     ballImg: ballGreen,
     wagonImg: wagonGreen,
     btnClass:
-      "bg-mamoru-grass text-white border-emerald-500 shadow-[0_6px_0_#3E8800]",
+      "bg-mamoru-grass text-white border-emerald-300 shadow-[0_5px_0_#15803D]",
+    badgeClass: "bg-emerald-100 text-emerald-700 border-emerald-300",
     dotClass: "bg-mamoru-grass",
   },
   {
@@ -74,7 +94,8 @@ const BALL_OPTIONS: Array<{
     ballImg: ballBlue,
     wagonImg: wagonBlue,
     btnClass:
-      "bg-mamoru-sky text-white border-sky-400 shadow-[0_6px_0_#0096C7]",
+      "bg-mamoru-sky text-white border-sky-200 shadow-[0_5px_0_#0369A1]",
+    badgeClass: "bg-sky-100 text-sky-700 border-sky-300",
     dotClass: "bg-mamoru-sky",
   },
 ];
@@ -83,6 +104,29 @@ const TOTAL_TRAINS = 3;
 const MAX_WAGONS_PER_TRAIN = 5;
 const SECONDS_PER_ROUND = 30;
 const INITIAL_POOL: BallPool = { RED: 5, GREEN: 5, BLUE: 5 };
+
+const TUTORIAL_WAGONS: WagonSlot[] = [
+  { targetColor: "RED", filled: false },
+  { targetColor: "BLUE", filled: false },
+  { targetColor: "GREEN", filled: false },
+  { targetColor: "RED", filled: false },
+  { targetColor: "BLUE", filled: false },
+];
+
+const TUTORIAL_STEPS = [
+  {
+    title: "Kereta Tiba di Stasiun!",
+    text: "Lihat 5 gerbong kereta di rel. Setiap gerbong punya tanda warna bola yang harus dimasukkan!",
+  },
+  {
+    title: "Masukkan Bola Warna yang Sama",
+    text: "Gerbong aktif minta Bola Merah! Masukkan Bola Merah di perangkat atau klik Bola Merah di bawah.",
+  },
+  {
+    title: "Isi 5 Gerbong Sebelum Berangkat!",
+    text: "Setiap bola yang cocok langsung mengisi gerbong dan dapat +10 poin! Sisa waktu otomatis lanjut ke kereta berikutnya.",
+  },
+];
 
 function generateWagonsFromPool(pool: BallPool): WagonSlot[] {
   const available: BallColor[] = [];
@@ -106,20 +150,58 @@ function generateWagonsFromPool(pool: BallPool): WagonSlot[] {
   }));
 }
 
+function playTone(frequency: number, durationMs = 150) {
+  try {
+    const AudioCtx =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      ctx.currentTime + durationMs / 1000,
+    );
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + durationMs / 1000 + 0.02);
+  } catch {
+    return;
+  }
+}
+
 export default function ColorTrainPlayPage() {
   const navigate = useNavigate();
   const { childId } = useParams();
   const { data: childrenList = [], isLoading } = useQueryGetChildren();
+  const { data: settings } = useQueryGetSettings();
   const recordGameMutation = useMutationRecordGameSession();
 
-  const [activeChildId, setActiveChildId] = useState<string | undefined>(childId);
+  const [selectedChildId, setSelectedChildId] = useState<string | undefined>(
+    childId,
+  );
   const child =
-    childrenList.find((item) => item.id === activeChildId) ??
+    childrenList.find((item) => item.id === selectedChildId) ??
     childrenList.find((item) => item.id === childId) ??
     childrenList[0] ??
     null;
 
-  const [hasStarted, setHasStarted] = useState(false);
+  const [phase, setPhase] = useState<
+    "session" | "connecting" | "tutorial" | "countdown" | "playing" | "finished"
+  >("session");
+  const [tutorialStep, setTutorialStep] = useState(0);
+  const [countdown, setCountdown] = useState(3);
+  const [voiceOverride, setVoiceOverride] = useState<boolean | null>(null);
+  const [deviceReady, setDeviceReady] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+
   const [pool, setPool] = useState<BallPool>(() => ({ ...INITIAL_POOL }));
   const [trainIndex, setTrainIndex] = useState(0);
   const [wagons, setWagons] = useState<WagonSlot[]>(() =>
@@ -131,22 +213,37 @@ export default function ColorTrainPlayPage() {
   const [correctCount, setCorrectCount] = useState(0);
   const [attemptCount, setAttemptCount] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [dropFeedback, setDropFeedback] = useState<{
+    wagonIdx: number;
+    color: BallColor;
+    ok: boolean;
+    text: string;
+  } | null>(null);
   const [isAutoDemo, setIsAutoDemo] = useState(true);
-  const [isPaused, setIsPaused] = useState(false);
-  const [isFinished, setIsFinished] = useState(false);
+  const [demoWrongDone, setDemoWrongDone] = useState(false);
 
   const startedAtRef = useRef(Date.now());
   const finishedRef = useRef(false);
   const poolRef = useRef<BallPool>({ ...INITIAL_POOL });
+  const voiceEnabled = voiceOverride ?? settings?.voiceoverEnabled ?? true;
+  const soundEnabled = settings?.soundEnabled ?? true;
 
-  const currentTrain = TRAIN_THEMES[trainIndex];
-  const currentWagon = wagons[activeWagonIndex];
+  const isPlaying = phase === "playing";
+  const isTutorial = phase === "tutorial";
+  const currentTrain = isTutorial ? TRAIN_THEMES[0] : TRAIN_THEMES[trainIndex];
+  const displayWagons = isTutorial
+    ? TUTORIAL_WAGONS.map((slot, idx) => ({
+        ...slot,
+        filled: tutorialStep === 2 && idx === 0,
+      }))
+    : wagons;
+  const currentWagon = displayWagons[isTutorial ? 0 : activeWagonIndex];
 
   const finishGame = useCallback(
     (finalScore: number, totalCorrect: number, totalAttempts: number) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
-      setIsFinished(true);
+      setPhase("finished");
 
       if (!child) return;
 
@@ -182,7 +279,7 @@ export default function ColorTrainPlayPage() {
         setIsTransitioning(true);
         window.setTimeout(() => {
           finishGame(nextScore, nextCorrect, nextAttempts);
-        }, 650);
+        }, 700);
         return;
       }
 
@@ -199,17 +296,38 @@ export default function ColorTrainPlayPage() {
         setTimeLeft((prev) =>
           addCarryOver ? prev + SECONDS_PER_ROUND : SECONDS_PER_ROUND,
         );
+        setDropFeedback(null);
         setIsTransitioning(false);
-      }, 900);
+      }, 950);
     },
     [trainIndex, finishGame],
   );
 
-  function handleStartGame(selectedId: string) {
-    setActiveChildId(selectedId);
-    finishedRef.current = false;
-    startedAtRef.current = Date.now();
-    setHasStarted(true);
+  function startConnecting(skipTutorial = false) {
+    setDeviceReady(false);
+    setPhase("connecting");
+    window.setTimeout(() => {
+      setDeviceReady(true);
+      window.setTimeout(() => {
+        if (skipTutorial) {
+          setCountdown(3);
+          setPhase("countdown");
+        } else {
+          setTutorialStep(0);
+          setDropFeedback(null);
+          setPhase("tutorial");
+        }
+      }, 650);
+    }, 900);
+  }
+
+  function startCountdown() {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setDropFeedback(null);
+    setCountdown(3);
+    setPhase("countdown");
   }
 
   function handleRestart() {
@@ -226,12 +344,69 @@ export default function ColorTrainPlayPage() {
     setCorrectCount(0);
     setAttemptCount(0);
     setIsTransitioning(false);
-    setIsFinished(false);
-    setHasStarted(true);
+    setDropFeedback(null);
+    setDemoWrongDone(false);
+    setCountdown(3);
+    setPhase("countdown");
   }
 
   useEffect(() => {
-    if (!hasStarted || isFinished || isTransitioning || isPaused) return;
+    if (phase !== "tutorial") return;
+    if (
+      voiceEnabled &&
+      typeof window !== "undefined" &&
+      "speechSynthesis" in window
+    ) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(
+        `${TUTORIAL_STEPS[tutorialStep].title}. ${TUTORIAL_STEPS[tutorialStep].text}`,
+      );
+      u.lang = "id-ID";
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    }
+
+    if (tutorialStep === 2) {
+      setDropFeedback({
+        wagonIdx: 0,
+        color: "RED",
+        ok: true,
+        text: "+10 Poin!",
+      });
+    } else {
+      setDropFeedback(null);
+    }
+
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [phase, tutorialStep, voiceEnabled]);
+
+  useEffect(() => {
+    if (phase !== "countdown" || isPaused) return;
+    if (soundEnabled) {
+      playTone(countdown === 1 ? 784 : 587, 150);
+    }
+    const timer = window.setTimeout(() => {
+      if (countdown <= 1) {
+        if (soundEnabled) {
+          playTone(1046, 260);
+        }
+        finishedRef.current = false;
+        startedAtRef.current = Date.now();
+        setDropFeedback(null);
+        setPhase("playing");
+      } else {
+        setCountdown((prev) => prev - 1);
+      }
+    }, 850);
+    return () => window.clearTimeout(timer);
+  }, [phase, countdown, soundEnabled, isPaused]);
+
+  useEffect(() => {
+    if (!isPlaying || isTransitioning || isPaused) return;
     const timer = window.setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -242,23 +417,16 @@ export default function ColorTrainPlayPage() {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [hasStarted, isFinished, isTransitioning, isPaused]);
+  }, [isPlaying, isTransitioning, isPaused]);
 
   useEffect(() => {
-    if (
-      hasStarted &&
-      !isPaused &&
-      timeLeft === 0 &&
-      !isFinished &&
-      !isTransitioning
-    ) {
+    if (isPlaying && !isPaused && timeLeft === 0 && !isTransitioning) {
       advanceToNextTrain(score, correctCount, attemptCount, false);
     }
   }, [
-    hasStarted,
+    isPlaying,
     isPaused,
     timeLeft,
-    isFinished,
     isTransitioning,
     score,
     correctCount,
@@ -268,8 +436,7 @@ export default function ColorTrainPlayPage() {
 
   const handleDropBall = useCallback(
     (color: BallColor) => {
-      if (!hasStarted || isFinished || isPaused || poolRef.current[color] <= 0)
-        return;
+      if (!isPlaying || isPaused || poolRef.current[color] <= 0) return;
 
       const nextPool: BallPool = {
         ...poolRef.current,
@@ -283,6 +450,7 @@ export default function ColorTrainPlayPage() {
 
       if (isTransitioning || !currentWagon) {
         setScore((prev) => prev - 5);
+        if (soundEnabled) playTone(260, 180);
         return;
       }
 
@@ -291,26 +459,43 @@ export default function ColorTrainPlayPage() {
         const nextCorrect = correctCount + 1;
         setScore(nextScore);
         setCorrectCount(nextCorrect);
+        setDropFeedback({
+          wagonIdx: activeWagonIndex,
+          color,
+          ok: true,
+          text: "+10!",
+        });
         setWagons((prev) =>
           prev.map((slot, idx) =>
             idx === activeWagonIndex ? { ...slot, filled: true } : slot,
           ),
         );
+        if (soundEnabled) playTone(880, 150);
 
         if (activeWagonIndex + 1 >= wagons.length) {
           advanceToNextTrain(nextScore, nextCorrect, nextAttempts, true);
         } else {
           window.setTimeout(() => {
             setActiveWagonIndex((prev) => prev + 1);
-          }, 300);
+            setDropFeedback(null);
+          }, 420);
         }
       } else {
         setScore((prev) => prev - 5);
+        setDropFeedback({
+          wagonIdx: activeWagonIndex,
+          color,
+          ok: false,
+          text: "Salah Warna! -5",
+        });
+        if (soundEnabled) playTone(260, 200);
+        window.setTimeout(() => {
+          setDropFeedback(null);
+        }, 550);
       }
     },
     [
-      hasStarted,
-      isFinished,
+      isPlaying,
       isPaused,
       isTransitioning,
       currentWagon,
@@ -319,33 +504,48 @@ export default function ColorTrainPlayPage() {
       correctCount,
       activeWagonIndex,
       wagons.length,
+      soundEnabled,
       advanceToNextTrain,
     ],
   );
 
   useEffect(() => {
     if (
-      !hasStarted ||
+      !isPlaying ||
       !isAutoDemo ||
-      isFinished ||
       isPaused ||
       isTransitioning ||
+      dropFeedback ||
       !currentWagon ||
       currentWagon.filled
     ) {
       return;
     }
     const timer = window.setTimeout(() => {
+      if (trainIndex === 0 && activeWagonIndex === 2 && !demoWrongDone) {
+        const wrongOpt = BALL_OPTIONS.find(
+          (opt) =>
+            opt.color !== currentWagon.targetColor && poolRef.current[opt.color] > 1,
+        );
+        if (wrongOpt) {
+          setDemoWrongDone(true);
+          handleDropBall(wrongOpt.color);
+          return;
+        }
+      }
       handleDropBall(currentWagon.targetColor);
-    }, 950);
+    }, 900);
     return () => window.clearTimeout(timer);
   }, [
-    hasStarted,
+    isPlaying,
     isAutoDemo,
-    isFinished,
     isPaused,
     isTransitioning,
+    dropFeedback,
     currentWagon,
+    trainIndex,
+    activeWagonIndex,
+    demoWrongDone,
     handleDropBall,
   ]);
 
@@ -354,8 +554,7 @@ export default function ColorTrainPlayPage() {
       button: "RED" | "BLUE" | "YELLOW" | "GREEN";
       action: "PRESS" | "RELEASE";
     }) => {
-      if (!hasStarted || isFinished || isPaused || event.action !== "PRESS")
-        return;
+      if (!isPlaying || isPaused || event.action !== "PRESS") return;
       if (
         event.button === "RED" ||
         event.button === "GREEN" ||
@@ -365,17 +564,14 @@ export default function ColorTrainPlayPage() {
         handleDropBall(event.button);
       }
     },
-    [hasStarted, handleDropBall, isFinished, isPaused],
+    [isPlaying, handleDropBall, isPaused],
   );
 
-  useHardwareButtonEvents(
-    hasStarted && !isFinished && !isPaused,
-    handleHardwareEvent,
-  );
+  useHardwareButtonEvents(isPlaying && !isPaused, handleHardwareEvent);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (!hasStarted || isFinished || isPaused) return;
+      if (!isPlaying || isPaused) return;
       const matched = BALL_OPTIONS.find((item) => item.keyHint === event.key);
       if (matched) {
         setIsAutoDemo(false);
@@ -384,188 +580,447 @@ export default function ColorTrainPlayPage() {
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [hasStarted, handleDropBall, isFinished, isPaused]);
+  }, [isPlaying, handleDropBall, isPaused]);
 
   if (isLoading) {
     return <LoadingSpinner />;
   }
 
-  const targetMeta = BALL_OPTIONS.find(
-    (item) => item.color === currentWagon?.targetColor,
-  );
-
   return (
-    <div className="relative flex h-[100dvh] w-screen flex-col overflow-hidden bg-gradient-to-b from-[#7DD3FC] via-[#E0F2FE] to-[#DCFCE7] select-none">
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] rounded-t-[45%] bg-[#5BC604]" />
+    <div className="relative flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#CBEFFF] select-none">
+      <img
+        src={trainStationBg}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-sky-900/5 via-transparent to-black/15" />
 
       <GameSessionControls
         variant="light"
-        isActiveSession={hasStarted && !isFinished}
-        canPause={hasStarted && !isFinished}
+        isActiveSession={phase === "playing" || phase === "countdown"}
+        canPause={phase === "playing"}
         isPaused={isPaused}
         onPauseChange={setIsPaused}
         onRestart={handleRestart}
         onConfirmExit={() => navigate("/dashboard")}
         childName={child?.name}
         gameTitle="Color Train"
-        scoreLabel={`${score} / 150`}
+        scoreLabel={`${Math.max(0, score)} / 150`}
         timeLeft={timeLeft}
       />
 
-      <div className="relative z-30 flex items-start justify-end gap-3 px-4 pt-4 sm:px-8 sm:pt-5">
-        <div className="rounded-2xl border-4 border-white bg-mamoru-coral px-4 py-1.5 text-center text-white shadow-md">
-          <span className="block text-[10px] font-bold uppercase tracking-widest text-white/85">
-            Waktu
-          </span>
-          <span className="font-display text-2xl font-bold leading-none">
-            {timeLeft}s
+      {(isPlaying || isTutorial) && (
+        <div className="pointer-events-none absolute left-1/2 top-4 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-white/95 bg-white/95 px-4 py-1.5 shadow-md backdrop-blur-xs">
+          <span className="font-display text-xs font-bold text-slate-700">
+            Kereta {trainIndex + 1}/{TOTAL_TRAINS} · {currentTrain.label}
           </span>
         </div>
+      )}
 
-        <div className="rounded-2xl border-4 border-white bg-mamoru-yellow px-4 py-1.5 text-mamoru-ink shadow-md">
-          <span className="flex items-center gap-1.5 font-display text-lg font-bold">
+      {isPlaying && (
+        <div className="pointer-events-none absolute right-4 top-4 z-30 flex items-center gap-2.5 sm:right-6">
+          <div
+            className={`flex items-center gap-1.5 rounded-2xl border-4 border-white bg-mamoru-coral px-3.5 py-1.5 text-white shadow-md ${
+              timeLeft <= 8 ? "animate-pulse" : ""
+            }`}
+          >
+            <Clock className="h-4 w-4" />
+            <span className="font-display text-lg font-bold leading-none">
+              {timeLeft}s
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 rounded-2xl border-4 border-white bg-mamoru-yellow px-3.5 py-1.5 text-mamoru-ink shadow-md">
             <Star className="h-4 w-4 fill-current" />
-            {score} / 150
-          </span>
+            <span className="font-display text-lg font-bold leading-none">
+              {Math.max(0, score)}
+            </span>
+          </div>
         </div>
-      </div>
+      )}
 
-      {!hasStarted ? (
-        <GameTutorial
-          mode="COLOR_TRAIN"
-          childrenList={childrenList}
-          initialChildId={child?.id}
-          onBack={() => navigate("/dashboard")}
-          onStart={handleStartGame}
-        />
-      ) : isFinished ? (
+      {isTutorial && (
+        <div className="absolute right-4 top-4 z-50 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setVoiceOverride(!voiceEnabled)}
+            aria-label={voiceEnabled ? "Matikan suara" : "Nyalakan suara"}
+            className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-slate-200 bg-white/95 text-mamoru-ink shadow-md"
+          >
+            {voiceEnabled ? (
+              <Volume2 className="h-5 w-5" />
+            ) : (
+              <VolumeX className="h-5 w-5 text-slate-400" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={startCountdown}
+            className="rounded-2xl border-2 border-slate-200 bg-white/95 px-4 py-2 font-display text-xs font-bold text-slate-700 shadow-md hover:bg-slate-50"
+          >
+            Lewati
+          </button>
+        </div>
+      )}
+
+      {phase === "session" && (
+        <div className="relative z-40 flex flex-1 items-center justify-center p-4 sm:p-6">
+          <div className="w-full max-w-xl rounded-[36px] border-4 border-sky-200 bg-[#FFFDF8] p-6 text-center shadow-2xl sm:p-8">
+            <span className="inline-block rounded-full bg-sky-100 px-4 py-1 font-display text-xs font-bold text-sky-800">
+              Cek Sesi · Stasiun Color Train
+            </span>
+            <h1 className="mt-3 font-display text-3xl font-bold text-mamoru-ink">
+              Siapa yang Akan Bermain?
+            </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Pilih profil anak agar bintang dan riwayat bermain tercatat tepat.
+            </p>
+
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {childrenList.map((item) => {
+                const isSelected = item.id === child?.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedChildId(item.id)}
+                    className={`flex items-center justify-between rounded-3xl border-2 p-3.5 text-left transition ${
+                      isSelected
+                        ? "border-mamoru-sky bg-sky-50 shadow-xs"
+                        : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <MascotAvatar mascot={item.mascot} className="h-12 w-12" />
+                      <div>
+                        <p className="font-display text-base font-bold text-mamoru-ink">
+                          {item.name}
+                        </p>
+                        <p className="text-xs font-semibold text-slate-500">
+                          {item.age} Tahun · ★ {item.starsWeek}
+                        </p>
+                      </div>
+                    </div>
+                    {isSelected && (
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-mamoru-sky text-white">
+                        <Check className="h-4 w-4" />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => startConnecting(false)}
+                className="btn-tactile flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-mamoru-sky py-3.5 font-display text-base font-bold text-white shadow-[0_5px_0_#0096C7]"
+              >
+                <span>Lanjut ke Panduan</span>
+                <ChevronRight className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => startConnecting(true)}
+                className="rounded-2xl border-2 border-slate-200 bg-white px-5 py-3.5 font-display text-sm font-bold text-slate-600 transition hover:border-slate-300"
+              >
+                Langsung Main
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {phase === "connecting" && (
         <div className="relative z-40 flex flex-1 items-center justify-center p-6">
-          <div className="w-full max-w-md rounded-[36px] border-4 border-white bg-white p-8 text-center shadow-2xl">
+          <div className="w-full max-w-sm rounded-[36px] border-4 border-sky-200 bg-[#FFFDF8] p-8 text-center shadow-2xl">
             <img
-              src={trainKoala}
-              alt="Kereta selesai"
-              className="mx-auto h-32 w-32 object-contain"
+              src={deviceReady ? teajiGiraffeHappy : teajiGiraffeWatching}
+              alt={deviceReady ? "Perangkat siap" : "Menghubungkan perangkat"}
+              className={`mx-auto h-28 w-28 object-contain drop-shadow-sm ${
+                deviceReady ? "" : "animate-pulse"
+              }`}
+            />
+            <h2 className="mt-3 font-display text-2xl font-bold text-mamoru-ink">
+              {deviceReady
+                ? "Perangkat Siap!"
+                : "Menghubungkan Perangkat..."}
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-500">
+              {deviceReady
+                ? `Halo ${child?.name ?? "Juara"}, kereta pertama segera masuk stasiun!`
+                : "Menyiapkan sensor bola warna Stasiun Mamoru."}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {phase === "countdown" && (
+        <div className="relative z-40 flex flex-1 flex-col items-center justify-center p-6 text-center">
+          <motion.div
+            key={countdown}
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.35 }}
+            className="flex h-40 w-40 items-center justify-center rounded-full border-8 border-white bg-mamoru-sky font-display text-7xl font-bold text-white shadow-2xl"
+          >
+            {countdown}
+          </motion.div>
+          <p className="mt-5 rounded-full bg-white px-6 py-2 font-display text-xl font-bold text-mamoru-ink shadow-lg">
+            Siap-siap di Stasiun, {child?.name ?? "Juara"}!
+          </p>
+        </div>
+      )}
+
+      {phase === "finished" && (
+        <div className="relative z-40 flex flex-1 items-center justify-center p-6">
+          <div className="w-full max-w-md rounded-[36px] border-4 border-sky-200 bg-[#FFFDF8] p-8 text-center shadow-2xl">
+            <img
+              src={score >= 90 ? teajiGiraffeHappy : teajiGiraffeSad}
+              alt={score >= 90 ? "Kereta berangkat!" : "Ayo coba lagi!"}
+              className="mx-auto h-32 w-32 object-contain drop-shadow-sm"
             />
             <h1 className="mt-3 font-display text-3xl font-bold text-mamoru-ink">
-              Kereta Warna Selesai!
+              {score >= 90 ? "Semua Kereta Berangkat!" : "Yuk Coba Lagi!"}
             </h1>
             <p className="mt-2 text-sm text-slate-600">
-              {child ? `${child.name} berhasil` : "Kamu berhasil"} mengisi{" "}
-              <strong>{correctCount} gerbong</strong> dengan skor{" "}
-              <strong>{score} / 150</strong>.
+              {child ? `${child.name} mendapat` : "Kamu mendapat"} skor{" "}
+              <strong>{Math.max(0, score)} / 150</strong> dengan{" "}
+              <strong>{correctCount} bola tepat</strong>.
             </p>
-            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="mt-6 grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={handleRestart}
-                className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl bg-mamoru-purple px-6 py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_#7B2CBF]"
+                className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl bg-mamoru-sky py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_#0096C7]"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>Main Lagi</span>
               </button>
               <Link
                 to="/dashboard"
-                className="inline-flex items-center justify-center rounded-2xl bg-slate-100 px-6 py-3 font-display text-sm font-bold text-slate-700"
+                className="inline-flex items-center justify-center rounded-2xl border-2 border-slate-200 bg-white py-3 font-display text-sm font-bold text-slate-700 hover:bg-slate-50"
               >
                 Dashboard
               </Link>
             </div>
           </div>
         </div>
-      ) : (
-        <div className="relative z-20 flex flex-1 flex-col justify-between px-4 pb-5 pt-2 sm:px-8">
-          <div className="text-center">
-            <span className="inline-block rounded-full bg-white/90 px-4 py-1 font-display text-xs font-bold text-mamoru-purple shadow-xs sm:text-sm">
-              {currentTrain.label} · Kereta {trainIndex + 1}/{TOTAL_TRAINS}
-            </span>
-            <h1 className="mt-2 font-display text-2xl font-bold text-mamoru-ink drop-shadow-xs sm:text-4xl">
-              {isTransitioning ? (
-                "Kereta Berangkat!"
-              ) : (
-                <>
-                  Masukkan{" "}
-                  <span className="text-mamoru-purple">{targetMeta?.label}</span>
-                </>
-              )}
-            </h1>
-          </div>
+      )}
 
-          <div className="relative my-auto w-full overflow-hidden py-4">
+      {(isPlaying || isTutorial) && (
+        <div className="relative z-20 flex flex-1 flex-col justify-end">
+          {isTutorial && (
+            <div
+              className={`absolute z-40 w-[86%] max-w-xs sm:max-w-sm transition-all duration-300 ${
+                tutorialStep === 0
+                  ? "right-4 top-16 sm:right-12"
+                  : tutorialStep === 1
+                    ? "left-4 top-16 sm:left-12"
+                    : "left-1/2 top-16 -translate-x-1/2"
+              }`}
+            >
+              <motion.div
+                key={tutorialStep}
+                initial={{ opacity: 0, y: -10, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.25 }}
+                className="relative rounded-[28px] border-4 border-sky-300 bg-white/95 px-5 py-3.5 text-center shadow-[0_14px_36px_rgba(0,0,0,0.22)]"
+              >
+                <span className="inline-block rounded-full bg-sky-100 px-3 py-0.5 font-display text-[11px] font-bold text-sky-800">
+                  Panduan {tutorialStep + 1} / {TUTORIAL_STEPS.length}
+                </span>
+                <h2 className="mt-1 font-display text-lg font-bold text-mamoru-ink sm:text-xl">
+                  {TUTORIAL_STEPS[tutorialStep].title}
+                </h2>
+                <p className="mt-0.5 text-xs font-semibold leading-relaxed text-slate-600">
+                  {TUTORIAL_STEPS[tutorialStep].text}
+                </p>
+                <div className="mt-2.5 flex items-center justify-center">
+                  {tutorialStep < TUTORIAL_STEPS.length - 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => setTutorialStep((prev) => prev + 1)}
+                      className="btn-tactile inline-flex items-center gap-1 rounded-2xl bg-mamoru-sky px-5 py-1.5 font-display text-xs font-bold text-white shadow-[0_3px_0_#0096C7] sm:text-sm"
+                    >
+                      <span>Lanjut</span>
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={startCountdown}
+                      className="btn-tactile inline-flex items-center gap-1.5 rounded-2xl bg-mamoru-yellow px-6 py-1.5 font-display text-xs font-bold text-mamoru-ink shadow-[0_3px_0_#D97706] sm:text-sm"
+                    >
+                      <Play className="h-4 w-4 fill-current" />
+                      <span>Ayo Mulai!</span>
+                    </button>
+                  )}
+                </div>
+              </motion.div>
+            </div>
+          )}
+
+          <div className="relative flex flex-1 flex-col justify-end pb-4 sm:pb-6">
             <AnimatePresence mode="wait">
               <motion.div
-                key={trainIndex}
-                initial={{ x: "100%", opacity: 0 }}
-                animate={{
-                  x: isTransitioning ? "-100%" : "0%",
-                  opacity: isTransitioning ? 0 : 1,
-                }}
-                exit={{ x: "-100%", opacity: 0 }}
-                transition={{ duration: 0.65, ease: "easeInOut" }}
-                className="overflow-x-auto"
+                key={`train-${isTutorial ? "tut" : trainIndex}`}
+                initial={{ x: "100%" }}
+                animate={{ x: isTransitioning ? "-115%" : "0%" }}
+                exit={{ x: "-115%" }}
+                transition={{ duration: 0.75, ease: "easeInOut" }}
+                className="mx-auto flex w-full max-w-6xl items-end justify-center gap-0.5 px-2 sm:gap-1.5 sm:px-6"
               >
-                <div className="flex min-w-[640px] items-end justify-center gap-3 px-4">
+                <div className="relative shrink-0">
+                  <motion.div
+                    animate={{ y: [0, -14], opacity: [0.7, 0], scale: [0.6, 1.3] }}
+                    transition={{ repeat: Infinity, duration: 1.4 }}
+                    className="pointer-events-none absolute left-4 -top-6 h-6 w-6 rounded-full bg-white/80 blur-[1px]"
+                  />
                   <img
                     src={currentTrain.image}
                     alt={currentTrain.label}
-                    className="h-28 w-28 object-contain drop-shadow-md sm:h-32 sm:w-32"
+                    className="h-24 w-auto object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.28)] sm:h-36 lg:h-44"
                   />
+                </div>
 
-                  {wagons.map((slot, idx) => {
-                    const slotMeta = BALL_OPTIONS.find(
-                      (b) => b.color === slot.targetColor,
-                    );
-                    const isActive =
-                      idx === activeWagonIndex && !isTransitioning;
-                    return (
-                      <div
-                        key={idx}
-                        className={`flex flex-col items-center rounded-3xl border-2 px-2 py-1.5 transition ${
-                          isActive
-                            ? "scale-110 border-white bg-white/80 shadow-lg"
-                            : "border-transparent"
-                        }`}
-                      >
-                        <span
-                          className={`mb-1 h-3.5 w-3.5 rounded-full border-2 border-white shadow-xs ${slotMeta?.dotClass}`}
-                        />
+                {displayWagons.map((slot, idx) => {
+                  const meta = BALL_OPTIONS.find(
+                    (b) => b.color === slot.targetColor,
+                  )!;
+                  const isActive =
+                    !isTransitioning &&
+                    idx === (isTutorial ? 0 : activeWagonIndex) &&
+                    !slot.filled;
+                  const isFeedbackHere = dropFeedback?.wagonIdx === idx;
+
+                  return (
+                    <div
+                      key={idx}
+                      className="relative flex flex-col items-center"
+                    >
+                      <div className="mb-1 flex h-12 items-end justify-center sm:h-14">
+                        <AnimatePresence mode="wait">
+                          {isFeedbackHere && dropFeedback ? (
+                            <motion.span
+                              key={`fb-${idx}-${dropFeedback.ok}`}
+                              initial={{ y: 8, opacity: 0, scale: 0.85 }}
+                              animate={{ y: -4, opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0 }}
+                              className={`whitespace-nowrap rounded-full border-2 border-white px-2.5 py-0.5 font-display text-xs font-bold shadow-md sm:text-sm ${
+                                dropFeedback.ok
+                                  ? "bg-mamoru-grass text-white"
+                                  : "bg-rose-500 text-white"
+                              }`}
+                            >
+                              {dropFeedback.text}
+                            </motion.span>
+                          ) : !slot.filled ? (
+                            <motion.div
+                              key={`target-${idx}`}
+                              animate={
+                                isActive ? { y: [0, -6, 0], scale: [1, 1.12, 1] } : {}
+                              }
+                              transition={{ repeat: Infinity, duration: 0.9 }}
+                              className={`flex items-center gap-1 rounded-full border-2 bg-white px-2 py-0.5 shadow-md ${
+                                isActive
+                                  ? "border-mamoru-yellow ring-4 ring-amber-200/80"
+                                  : "border-slate-200 opacity-85"
+                              }`}
+                            >
+                              <img
+                                src={meta.ballImg}
+                                alt={meta.label}
+                                className="h-5 w-5 object-contain sm:h-6 sm:w-6"
+                              />
+                              {isActive && (
+                                <span className="hidden font-display text-[11px] font-bold text-mamoru-ink sm:inline">
+                                  {meta.shortLabel}
+                                </span>
+                              )}
+                            </motion.div>
+                          ) : null}
+                        </AnimatePresence>
+                      </div>
+
+                      <div className="relative">
+                        {isFeedbackHere && dropFeedback?.ok && (
+                          <motion.img
+                            src={meta.ballImg}
+                            alt=""
+                            initial={{ y: -56, scale: 0.9, opacity: 1 }}
+                            animate={{ y: 4, scale: 0.7, opacity: 0 }}
+                            transition={{ duration: 0.32 }}
+                            className="pointer-events-none absolute left-1/2 top-0 z-30 h-9 w-9 -translate-x-1/2 object-contain"
+                          />
+                        )}
                         <img
-                          src={slot.filled ? slotMeta?.wagonImg : wagonEmpty}
+                          src={slot.filled ? meta.wagonImg : wagonEmpty}
                           alt={`Gerbong ${idx + 1}`}
-                          className="h-20 w-24 object-contain sm:h-24 sm:w-28"
+                          className={`h-20 w-auto object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.25)] transition sm:h-30 lg:h-36 ${
+                            isActive ? "scale-105 brightness-105" : ""
+                          }`}
                         />
                       </div>
-                    );
-                  })}
-                </div>
+                    </div>
+                  );
+                })}
               </motion.div>
             </AnimatePresence>
-
-            <div className="mx-auto mt-1 h-3 w-full max-w-5xl rounded-full border-y-2 border-[#5C3A21] bg-[#8D5524] shadow-md" />
           </div>
 
-          <div className="mx-auto grid w-full max-w-2xl grid-cols-3 gap-3 sm:gap-4">
-            {BALL_OPTIONS.map((ball) => (
-              <button
-                key={ball.color}
-                type="button"
-                disabled={pool[ball.color] <= 0}
-                onClick={() => {
-                  setIsAutoDemo(false);
-                  handleDropBall(ball.color);
-                }}
-                className={`btn-tactile flex flex-col items-center gap-1 rounded-3xl border-2 px-3 py-3.5 font-display text-sm font-bold disabled:opacity-45 sm:text-base ${ball.btnClass}`}
-              >
-                <img
-                  src={ball.ballImg}
-                  alt={ball.label}
-                  className="h-11 w-11 object-contain drop-shadow-xs sm:h-12 sm:w-12"
-                />
-                <span>{ball.label}</span>
-                <span className="rounded-full bg-white/25 px-2.5 py-0.5 text-[11px]">
-                  Sisa {pool[ball.color]}/5
-                </span>
-              </button>
-            ))}
+          <div className="relative z-30 border-t-4 border-[#9E6533] bg-[#6B3E1E]/95 px-3 py-3 shadow-[0_-6px_22px_rgba(0,0,0,0.3)] backdrop-blur-xs sm:px-6 sm:py-3.5">
+            <div className="mx-auto flex max-w-3xl flex-col items-center gap-2 sm:flex-row sm:justify-between">
+              <div className="hidden items-center gap-2 rounded-2xl bg-white/15 px-3.5 py-2 text-xs font-bold text-amber-100 sm:flex">
+                <span>Sisa Bola:</span>
+                {BALL_OPTIONS.map((opt) => (
+                  <span key={opt.color} className="flex items-center gap-1">
+                    <span
+                      className={`h-2.5 w-2.5 rounded-full ${opt.dotClass}`}
+                    />
+                    {pool[opt.color]}
+                  </span>
+                ))}
+              </div>
+
+              <div className="grid w-full max-w-md flex-1 grid-cols-3 gap-2.5 sm:gap-3">
+                {BALL_OPTIONS.map((opt) => {
+                  const remaining = pool[opt.color];
+                  const isHighlighted =
+                    isTutorial &&
+                    tutorialStep === 1 &&
+                    opt.color === TUTORIAL_WAGONS[0].targetColor;
+
+                  return (
+                    <button
+                      key={opt.color}
+                      type="button"
+                      disabled={remaining <= 0}
+                      onClick={() => {
+                        setIsAutoDemo(false);
+                        handleDropBall(opt.color);
+                      }}
+                      className={`btn-tactile flex items-center justify-center gap-2 rounded-2xl border-2 px-3 py-2 font-display text-xs font-bold transition disabled:opacity-40 sm:py-2.5 sm:text-sm ${opt.btnClass} ${
+                        isHighlighted
+                          ? "animate-pulse scale-105 ring-4 ring-white"
+                          : ""
+                      }`}
+                    >
+                      <img
+                        src={opt.ballImg}
+                        alt={opt.label}
+                        className="h-7 w-7 object-contain drop-shadow-xs sm:h-8 sm:w-8"
+                      />
+                      <span>{opt.shortLabel}</span>
+                      <span className="rounded-full bg-black/20 px-1.5 py-0.5 text-[10px]">
+                        {remaining}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       )}
