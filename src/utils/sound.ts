@@ -5,7 +5,12 @@ export type SfxKey =
   | "wrong"
   | "pour"
   | "eat"
+  | "eat-meat"
+  | "eat-water"
+  | "eat-banana"
+  | "eat-leaf"
   | "train"
+  | "train-horn"
   | "victory";
 
 export type VoiceoverKey =
@@ -21,6 +26,7 @@ export type VoiceoverKey =
 
 let currentVoiceover: HTMLAudioElement | null = null;
 let pourLoopAudio: HTMLAudioElement | null = null;
+let trainIdleLoopAudio: HTMLAudioElement | null = null;
 
 export function playSfx(key: SfxKey, enabled = true, volume = 0.72) {
   if (!enabled || typeof window === "undefined") return;
@@ -39,7 +45,7 @@ export function startPourSfx(enabled = true) {
     if (!pourLoopAudio) {
       pourLoopAudio = new Audio("/audio/sfx-pour.mp3");
       pourLoopAudio.loop = true;
-      pourLoopAudio.volume = 0.48;
+      pourLoopAudio.volume = 0.82;
     }
     pourLoopAudio.currentTime = 0;
     void pourLoopAudio.play().catch(() => undefined);
@@ -53,6 +59,30 @@ export function stopPourSfx() {
   try {
     pourLoopAudio.pause();
     pourLoopAudio.currentTime = 0;
+  } catch {
+    return;
+  }
+}
+
+export function startTrainIdleSfx(enabled = true) {
+  if (!enabled || typeof window === "undefined") return;
+  try {
+    if (!trainIdleLoopAudio) {
+      trainIdleLoopAudio = new Audio("/audio/sfx-train-chug.mp3");
+      trainIdleLoopAudio.loop = true;
+      trainIdleLoopAudio.volume = 0.24;
+    }
+    void trainIdleLoopAudio.play().catch(() => undefined);
+  } catch {
+    return;
+  }
+}
+
+export function stopTrainIdleSfx() {
+  if (!trainIdleLoopAudio) return;
+  try {
+    trainIdleLoopAudio.pause();
+    trainIdleLoopAudio.currentTime = 0;
   } catch {
     return;
   }

@@ -446,13 +446,13 @@ export default function TeajiPlayPage() {
   }, [phase, tutorialStep, voiceEnabled]);
 
   useEffect(() => {
-    if (isPlaying && isPouring && !isPaused) {
+    if ((isPlaying || isTutorial) && isPouring && !isPaused) {
       startPourSfx(soundEnabled);
     } else {
       stopPourSfx();
     }
     return () => stopPourSfx();
-  }, [isPlaying, isPouring, isPaused, soundEnabled]);
+  }, [isPlaying, isTutorial, isPouring, isPaused, soundEnabled]);
 
   useEffect(() => {
     if (phase !== "countdown" || isPaused) return;

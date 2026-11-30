@@ -34,7 +34,13 @@ import {
 } from "@/assets";
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
-import { playSfx, playVoiceover, stopVoiceover } from "@/utils/sound";
+import {
+  playSfx,
+  playVoiceover,
+  startTrainIdleSfx,
+  stopTrainIdleSfx,
+  stopVoiceover,
+} from "@/utils/sound";
 import { MascotAvatar } from "../dashboard/components";
 import { GameSessionControls } from "./components";
 
@@ -357,6 +363,21 @@ export default function ColorTrainPlayPage() {
     }, 850);
     return () => window.clearTimeout(timer);
   }, [phase, countdown, soundEnabled, isPaused]);
+
+  useEffect(() => {
+    if (!isPlaying || isPaused) {
+      stopTrainIdleSfx();
+      return;
+    }
+    startTrainIdleSfx(soundEnabled);
+    const hornTimer = window.setInterval(() => {
+      playSfx("train-horn", soundEnabled, 0.55);
+    }, 7500);
+    return () => {
+      window.clearInterval(hornTimer);
+      stopTrainIdleSfx();
+    };
+  }, [isPlaying, isPaused, soundEnabled]);
 
   useEffect(() => {
     if (!isPlaying || isTransitioning || isPaused) return;

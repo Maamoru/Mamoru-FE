@@ -346,7 +346,16 @@ export default function FeedMascotPlayPage() {
           text: "Yummy! +4 Poin",
         });
 
-        playSfx("eat", soundEnabled);
+        const foodSfxMap: Record<
+          FoodId,
+          "eat-meat" | "eat-water" | "eat-banana" | "eat-leaf"
+        > = {
+          MEAT: "eat-meat",
+          WATER: "eat-water",
+          BANANA: "eat-banana",
+          LEAF: "eat-leaf",
+        };
+        playSfx(foodSfxMap[foodId], soundEnabled, 0.85);
 
         if (requestIndex + 1 >= REQUESTS_PER_ROUND) {
           if (roundNumber >= TOTAL_ROUNDS) {
