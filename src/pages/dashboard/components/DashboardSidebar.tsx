@@ -147,7 +147,7 @@ export function DashboardSidebar({
                   )}
                   <span className="relative z-10 flex items-center gap-3.5">
                     <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl p-1.5 ${item.iconBg}`}
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl p-1 ${item.iconBg}`}
                     >
                       <img
                         src={item.iconSrc}

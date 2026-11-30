@@ -262,8 +262,8 @@ export function SettingsScreen({
                     PIN Orang Tua
                   </h3>
                   <p className="mt-0.5 text-xs text-slate-500">
-                    Kunci akses Settings dan Logout dengan PIN 4 digit orang
-                    tua.
+                    Kunci akses Daftar Anak, ganti profil anak, Settings, dan
+                    Logout dengan PIN 4 digit orang tua.
                   </p>
                 </div>
               </div>

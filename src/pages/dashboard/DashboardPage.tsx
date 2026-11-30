@@ -27,6 +27,13 @@ import {
   type DashboardTab,
 } from "./components";
 
+type PinGateAction =
+  | { type: "children" }
+  | { type: "settings" }
+  | { type: "logout" }
+  | { type: "switch-child"; childId: string }
+  | { type: "add-child" };
+
 export default function DashboardPage() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<DashboardTab>("games");
@@ -40,9 +47,9 @@ export default function DashboardPage() {
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [isAddChildOpen, setIsAddChildOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
-  const [pinGateAction, setPinGateAction] = useState<
-    "settings" | "logout" | null
-  >(null);
+  const [pinGateAction, setPinGateAction] = useState<PinGateAction | null>(
+    null,
+  );
   const [pinEntry, setPinEntry] = useState("");
   const [pinError, setPinError] = useState("");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -92,11 +99,15 @@ export default function DashboardPage() {
     navigate("/login", { replace: true });
   }
 
+  function requestPin(action: PinGateAction) {
+    setPinEntry("");
+    setPinError("");
+    setPinGateAction(action);
+  }
+
   function handleRequestLogout() {
     if (settings?.parentPinEnabled) {
-      setPinEntry("");
-      setPinError("");
-      setPinGateAction("logout");
+      requestPin({ type: "logout" });
       return;
     }
     setIsLogoutConfirmOpen(true);
@@ -104,16 +115,38 @@ export default function DashboardPage() {
 
   function handleSelectTab(tab: DashboardTab) {
     setIsMobileSidebarOpen(false);
-    if (tab === "settings" && settings?.parentPinEnabled && activeTab !== "settings") {
-      setPinEntry("");
-      setPinError("");
-      setPinGateAction("settings");
+    if (
+      (tab === "settings" || tab === "children") &&
+      settings?.parentPinEnabled &&
+      activeTab !== tab
+    ) {
+      requestPin({ type: tab });
       return;
     }
     setActiveTab(tab);
     if (tab === "children") {
       setSelectedDetailChildId(null);
     }
+  }
+
+  function handleRequestSwitchChild(childId: string) {
+    setIsSwitcherOpen(false);
+    if (childId === activeChild?.id) return;
+    if (settings?.parentPinEnabled) {
+      requestPin({ type: "switch-child", childId });
+      return;
+    }
+    setActiveChildId(childId);
+    setSelectedDetailChildId(childId);
+  }
+
+  function handleRequestAddChildFromSwitcher() {
+    setIsSwitcherOpen(false);
+    if (settings?.parentPinEnabled) {
+      requestPin({ type: "add-child" });
+      return;
+    }
+    setIsAddChildOpen(true);
   }
 
   function handleVerifyPin(event: FormEvent<HTMLFormElement>) {
@@ -127,10 +160,19 @@ export default function DashboardPage() {
     setPinGateAction(null);
     setPinEntry("");
     setPinError("");
-    if (action === "settings") {
+    if (!action) return;
+    if (action.type === "children") {
+      setActiveTab("children");
+      setSelectedDetailChildId(null);
+    } else if (action.type === "settings") {
       setActiveTab("settings");
-    } else if (action === "logout") {
+    } else if (action.type === "logout") {
       setIsLogoutConfirmOpen(true);
+    } else if (action.type === "switch-child") {
+      setActiveChildId(action.childId);
+      setSelectedDetailChildId(action.childId);
+    } else if (action.type === "add-child") {
+      setIsAddChildOpen(true);
     }
   }
 
@@ -292,11 +334,7 @@ export default function DashboardPage() {
                           <button
                             key={child.id}
                             type="button"
-                            onClick={() => {
-                              setActiveChildId(child.id);
-                              setSelectedDetailChildId(child.id);
-                              setIsSwitcherOpen(false);
-                            }}
+                            onClick={() => handleRequestSwitchChild(child.id)}
                             className={`flex w-full items-center justify-between rounded-2xl p-2.5 transition ${
                               isCurrent
                                 ? "border border-sky-200 bg-sky-50"
@@ -332,10 +370,7 @@ export default function DashboardPage() {
                     <div className="mt-1 border-t border-slate-100 pt-2">
                       <button
                         type="button"
-                        onClick={() => {
-                          setIsSwitcherOpen(false);
-                          setIsAddChildOpen(true);
-                        }}
+                        onClick={handleRequestAddChildFromSwitcher}
                         className="w-full rounded-2xl bg-sky-50 px-3 py-2.5 font-display text-sm font-semibold text-mamoru-sky transition hover:bg-mamoru-sky hover:text-white"
                       >
                         + Tambah Anak
@@ -495,9 +530,15 @@ export default function DashboardPage() {
             </h3>
             <p className="mt-1 text-xs text-slate-500">
               Verifikasi PIN 4 digit untuk{" "}
-              {pinGateAction === "settings"
-                ? "membuka menu Settings"
-                : "keluar dari akun"}
+              {pinGateAction.type === "children"
+                ? "membuka Daftar Anak & catatan orang tua"
+                : pinGateAction.type === "switch-child"
+                  ? "mengganti profil anak yang sedang bermain"
+                  : pinGateAction.type === "add-child"
+                    ? "menambahkan profil anak baru"
+                    : pinGateAction.type === "settings"
+                      ? "membuka menu Settings"
+                      : "keluar dari akun"}
               .
             </p>
 

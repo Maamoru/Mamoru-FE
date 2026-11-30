@@ -4,7 +4,6 @@ export type SfxKey =
   | "success"
   | "wrong"
   | "pour"
-  | "eat"
   | "eat-meat"
   | "eat-water"
   | "eat-banana"
