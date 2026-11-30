@@ -34,6 +34,7 @@ import {
 } from "@/assets";
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
+import { playSfx, playVoiceover, stopVoiceover } from "@/utils/sound";
 import { MascotAvatar } from "../dashboard/components";
 import { GameSessionControls } from "./components";
 
@@ -150,33 +151,6 @@ function generateWagonsFromPool(pool: BallPool): WagonSlot[] {
   }));
 }
 
-function playTone(frequency: number, durationMs = 150) {
-  try {
-    const AudioCtx =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.02);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      ctx.currentTime + durationMs / 1000,
-    );
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + durationMs / 1000 + 0.02);
-  } catch {
-    return;
-  }
-}
-
 export default function ColorTrainPlayPage() {
   const navigate = useNavigate();
   const { childId } = useParams();
@@ -242,6 +216,7 @@ export default function ColorTrainPlayPage() {
       if (finishedRef.current) return;
       finishedRef.current = true;
       setPhase("finished");
+      playSfx("victory", soundEnabled);
 
       if (!child) return;
 
@@ -263,7 +238,7 @@ export default function ColorTrainPlayPage() {
         durationSeconds,
       });
     },
-    [child, recordGameMutation],
+    [child, recordGameMutation, soundEnabled],
   );
 
   const advanceToNextTrain = useCallback(
@@ -282,6 +257,7 @@ export default function ColorTrainPlayPage() {
       }
 
       setIsTransitioning(true);
+      playSfx("train", soundEnabled);
       window.setTimeout(() => {
         const nextWagons = generateWagonsFromPool(poolRef.current);
         if (nextWagons.length === 0) {
@@ -297,7 +273,7 @@ export default function ColorTrainPlayPage() {
         setIsTransitioning(false);
       }, 950);
     },
-    [trainIndex, finishGame],
+    [trainIndex, finishGame, soundEnabled],
   );
 
   function startConnecting(skipTutorial = false) {
@@ -319,9 +295,7 @@ export default function ColorTrainPlayPage() {
   }
 
   function startCountdown() {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopVoiceover();
     setDropFeedback(null);
     setCountdown(3);
     setPhase("countdown");
@@ -348,19 +322,8 @@ export default function ColorTrainPlayPage() {
 
   useEffect(() => {
     if (phase !== "tutorial") return;
-    if (
-      voiceEnabled &&
-      typeof window !== "undefined" &&
-      "speechSynthesis" in window
-    ) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(
-        `${TUTORIAL_STEPS[tutorialStep].title}. ${TUTORIAL_STEPS[tutorialStep].text}`,
-      );
-      u.lang = "id-ID";
-      u.rate = 0.95;
-      window.speechSynthesis.speak(u);
-    }
+    const voKeys = ["train-1", "train-2", "train-3"] as const;
+    playVoiceover(voKeys[tutorialStep], voiceEnabled);
 
     if (tutorialStep === 2) {
       setDropFeedback({
@@ -374,22 +337,16 @@ export default function ColorTrainPlayPage() {
     }
 
     return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopVoiceover();
     };
   }, [phase, tutorialStep, voiceEnabled]);
 
   useEffect(() => {
     if (phase !== "countdown" || isPaused) return;
-    if (soundEnabled) {
-      playTone(countdown === 1 ? 784 : 587, 150);
-    }
+    playSfx("countdown", soundEnabled);
     const timer = window.setTimeout(() => {
       if (countdown <= 1) {
-        if (soundEnabled) {
-          playTone(1046, 260);
-        }
+        playSfx("train", soundEnabled);
         finishedRef.current = false;
         startedAtRef.current = Date.now();
         setDropFeedback(null);
@@ -446,7 +403,7 @@ export default function ColorTrainPlayPage() {
 
       if (isTransitioning) {
         setScore((prev) => prev - 5);
-        if (soundEnabled) playTone(260, 180);
+        playSfx("wrong", soundEnabled);
         return;
       }
 
@@ -469,7 +426,7 @@ export default function ColorTrainPlayPage() {
           idx === matchedIdx ? { ...slot, filled: true } : slot,
         );
         setWagons(nextWagons);
-        if (soundEnabled) playTone(880, 150);
+        playSfx("success", soundEnabled);
 
         const allFilled = nextWagons.every((slot) => slot.filled);
         if (allFilled) {
@@ -488,7 +445,7 @@ export default function ColorTrainPlayPage() {
           ok: false,
           text: "Tidak Diminta! -5",
         });
-        if (soundEnabled) playTone(260, 200);
+        playSfx("wrong", soundEnabled);
         window.setTimeout(() => {
           setDropFeedback(null);
         }, 550);
@@ -859,7 +816,7 @@ export default function ColorTrainPlayPage() {
             </div>
           )}
 
-          <div className="relative flex flex-1 flex-col justify-end pb-4 sm:pb-6">
+          <div className="relative flex flex-1 flex-col justify-end pb-1 sm:pb-2">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`train-${isTutorial ? "tut" : trainIndex}`}
@@ -966,7 +923,7 @@ export default function ColorTrainPlayPage() {
                         <img
                           src={slot.filled ? meta.wagonImg : wagonEmpty}
                           alt={`Gerbong ${idx + 1}`}
-                          className="h-20 w-auto object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.25)] transition sm:h-30 lg:h-36"
+                          className="h-20 w-auto translate-y-1.5 object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.25)] transition sm:h-30 sm:translate-y-2.5 lg:h-36 lg:translate-y-3"
                         />
                       </div>
                     </div>

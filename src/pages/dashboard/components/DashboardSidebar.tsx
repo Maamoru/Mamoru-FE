@@ -169,32 +169,45 @@ export function DashboardSidebar({
           </nav>
         </div>
 
-        <div className="mr-0 space-y-2 border-t border-slate-200/80 pt-4 lg:mr-5">
+        <div className="space-y-2 border-t border-slate-200/80 pt-4">
           <button
             type="button"
             onClick={() => onSelectTab("settings")}
-            className={`flex w-full items-center gap-3.5 rounded-2xl px-4 py-3 text-left font-display text-[15px] font-semibold transition-all ${
+            className={`relative flex w-full items-center gap-3.5 px-4 py-3 text-left font-display text-[15px] font-semibold transition-colors lg:pr-5 ${
               activeTab === "settings"
-                ? "bg-white text-mamoru-sky shadow-xs"
-                : "text-slate-600 hover:bg-white/75 hover:text-mamoru-ink"
+                ? "text-mamoru-sky"
+                : "text-slate-600 hover:text-mamoru-sky"
             }`}
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-200/70 text-slate-600">
+            {activeTab === "settings" && (
+              <motion.span
+                layoutId="sidebar-active-pill"
+                transition={{
+                  type: "spring",
+                  stiffness: 420,
+                  damping: 32,
+                }}
+                className="pointer-events-none absolute inset-0 rounded-2xl bg-white shadow-xs lg:rounded-r-none lg:rounded-l-[24px] lg:shadow-none"
+              />
+            )}
+            <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-200/70 text-slate-600">
               <Settings className="h-5 w-5" />
             </span>
-            <span>Settings</span>
+            <span className="relative z-10">Settings</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onRequestLogout}
-            className="group flex w-full items-center gap-3.5 rounded-2xl bg-mamoru-coral/10 px-4 py-3 text-left font-display text-[15px] font-semibold text-mamoru-coral transition-all hover:bg-mamoru-coral hover:text-white"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-mamoru-coral transition group-hover:bg-white/20 group-hover:text-white">
-              <LogOut className="h-5 w-5" />
-            </span>
-            <span>Logout</span>
-          </button>
+          <div className="mr-0 lg:mr-5">
+            <button
+              type="button"
+              onClick={onRequestLogout}
+              className="group flex w-full items-center gap-3.5 rounded-2xl bg-mamoru-coral/10 px-4 py-3 text-left font-display text-[15px] font-semibold text-mamoru-coral transition-all hover:bg-mamoru-coral hover:text-white"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-mamoru-coral transition group-hover:bg-white/20 group-hover:text-white">
+                <LogOut className="h-5 w-5" />
+              </span>
+              <span>Logout</span>
+            </button>
+          </div>
         </div>
       </aside>
     </>

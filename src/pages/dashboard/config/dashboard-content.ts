@@ -71,7 +71,7 @@ export const DASHBOARD_GAMES: DashboardGameCard[] = [
     cardBg: "bg-amber-50/90",
     cardBorder: "border-amber-200",
     btnStyle:
-      "bg-mamoru-yellow hover:brightness-95 text-mamoru-ink shadow-[0_5px_0_#E09F3E]",
+      "bg-amber-500 hover:bg-amber-600 text-white shadow-[0_5px_0_#D97706]",
     image: gameTeaji,
     description:
       "Isi gelas minuman Teaji (Small, Medium, Large, Extra Large) tepat di garis target dengan menahan dan melepas tombol.",

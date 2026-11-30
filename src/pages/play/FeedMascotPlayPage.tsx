@@ -35,6 +35,7 @@ import {
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
 import type { MascotType } from "@/types";
+import { playSfx, playVoiceover, stopVoiceover } from "@/utils/sound";
 import { MascotAvatar } from "../dashboard/components";
 import { FOOD_BUTTONS } from "../dashboard/config";
 import { GameSessionControls } from "./components";
@@ -135,33 +136,6 @@ function generateRoundRequests(): FeedRequest[] {
   });
 }
 
-function playTone(frequency: number, durationMs = 150) {
-  try {
-    const AudioCtx =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.02);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      ctx.currentTime + durationMs / 1000,
-    );
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + durationMs / 1000 + 0.02);
-  } catch {
-    return;
-  }
-}
-
 export default function FeedMascotPlayPage() {
   const navigate = useNavigate();
   const { childId } = useParams();
@@ -221,6 +195,7 @@ export default function FeedMascotPlayPage() {
       if (finishedRef.current) return;
       finishedRef.current = true;
       setPhase("finished");
+      playSfx("victory", soundEnabled);
 
       if (!child) return;
 
@@ -242,7 +217,7 @@ export default function FeedMascotPlayPage() {
         durationSeconds,
       });
     },
-    [child, recordGameMutation],
+    [child, recordGameMutation, soundEnabled],
   );
 
   function startConnecting(skipTutorial = false) {
@@ -264,9 +239,7 @@ export default function FeedMascotPlayPage() {
   }
 
   function startCountdown() {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopVoiceover();
     setReaction(null);
     setCountdown(3);
     setPhase("countdown");
@@ -290,19 +263,8 @@ export default function FeedMascotPlayPage() {
 
   useEffect(() => {
     if (phase !== "tutorial") return;
-    if (
-      voiceEnabled &&
-      typeof window !== "undefined" &&
-      "speechSynthesis" in window
-    ) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(
-        `${TUTORIAL_STEPS[tutorialStep].title}. ${TUTORIAL_STEPS[tutorialStep].text}`,
-      );
-      u.lang = "id-ID";
-      u.rate = 0.95;
-      window.speechSynthesis.speak(u);
-    }
+    const voKeys = ["feed-1", "feed-2", "feed-3"] as const;
+    playVoiceover(voKeys[tutorialStep], voiceEnabled);
 
     if (tutorialStep === 2) {
       setReaction({
@@ -316,22 +278,16 @@ export default function FeedMascotPlayPage() {
     }
 
     return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopVoiceover();
     };
   }, [phase, tutorialStep, voiceEnabled]);
 
   useEffect(() => {
     if (phase !== "countdown" || isPaused) return;
-    if (soundEnabled) {
-      playTone(countdown === 1 ? 784 : 587, 150);
-    }
+    playSfx("countdown", soundEnabled);
     const timer = window.setTimeout(() => {
       if (countdown <= 1) {
-        if (soundEnabled) {
-          playTone(1046, 260);
-        }
+        playSfx("start", soundEnabled);
         finishedRef.current = false;
         startedAtRef.current = Date.now();
         setReaction(null);
@@ -390,9 +346,7 @@ export default function FeedMascotPlayPage() {
           text: "Yummy! +4 Poin",
         });
 
-        if (soundEnabled) {
-          playTone(880, 160);
-        }
+        playSfx("eat", soundEnabled);
 
         if (requestIndex + 1 >= REQUESTS_PER_ROUND) {
           if (roundNumber >= TOTAL_ROUNDS) {
@@ -422,9 +376,7 @@ export default function FeedMascotPlayPage() {
           kind: "angry",
           text: "Bukan itu! -4",
         });
-        if (soundEnabled) {
-          playTone(280, 200);
-        }
+        playSfx("wrong", soundEnabled);
         window.setTimeout(() => {
           setReaction(null);
         }, 720);

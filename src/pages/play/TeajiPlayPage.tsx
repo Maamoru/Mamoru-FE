@@ -43,6 +43,13 @@ import {
 } from "@/assets";
 import { LoadingSpinner } from "@/components/common";
 import { useHardwareButtonEvents } from "@/hooks";
+import {
+  playSfx,
+  playVoiceover,
+  startPourSfx,
+  stopPourSfx,
+  stopVoiceover,
+} from "@/utils/sound";
 import { MascotAvatar } from "../dashboard/components";
 import { GameSessionControls } from "./components";
 
@@ -256,33 +263,6 @@ function calculateTeajiRoundScore(filled: number, target: number): number {
   return 10 - penalty;
 }
 
-function playTone(frequency: number, durationMs = 150) {
-  try {
-    const AudioCtx =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.02);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      ctx.currentTime + durationMs / 1000,
-    );
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + durationMs / 1000 + 0.02);
-  } catch {
-    return;
-  }
-}
-
 export default function TeajiPlayPage() {
   const navigate = useNavigate();
   const { childId } = useParams();
@@ -340,8 +320,10 @@ export default function TeajiPlayPage() {
     (finalScores: number[]) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
+      stopPourSfx();
       setIsPouring(false);
       setPhase("finished");
+      playSfx("victory", soundEnabled);
 
       if (!child) return;
 
@@ -369,7 +351,7 @@ export default function TeajiPlayPage() {
         roundsData: finalScores,
       });
     },
-    [child, recordGameMutation],
+    [child, recordGameMutation, soundEnabled],
   );
 
   function startConnecting(skipTutorial = false) {
@@ -392,9 +374,8 @@ export default function TeajiPlayPage() {
   }
 
   function startCountdown() {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopVoiceover();
+    stopPourSfx();
     setIsPouring(false);
     setPouringColor(null);
     setFillLevel(0);
@@ -431,21 +412,11 @@ export default function TeajiPlayPage() {
 
   useEffect(() => {
     if (phase !== "tutorial") return;
-    if (
-      voiceEnabled &&
-      typeof window !== "undefined" &&
-      "speechSynthesis" in window
-    ) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(
-        `${TUTORIAL_STEPS[tutorialStep].title}. ${TUTORIAL_STEPS[tutorialStep].text}`,
-      );
-      u.lang = "id-ID";
-      u.rate = 0.95;
-      window.speechSynthesis.speak(u);
-    }
+    const voKeys = ["teaji-1", "teaji-2", "teaji-3"] as const;
+    playVoiceover(voKeys[tutorialStep], voiceEnabled);
 
     if (tutorialStep === 0) {
+      stopPourSfx();
       setIsPouring(false);
       setPouringColor(TUTORIAL_ROUND.flavor.color);
       setFillLevel(0);
@@ -458,31 +429,37 @@ export default function TeajiPlayPage() {
       }, 70);
       return () => {
         window.clearInterval(t);
+        stopPourSfx();
         setIsPouring(false);
+        stopVoiceover();
       };
     } else if (tutorialStep === 2) {
-      setPouringColor(TUTORIAL_ROUND.flavor.color);
+      stopPourSfx();
       setIsPouring(false);
       setFillLevel(50);
     }
 
     return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopVoiceover();
+      stopPourSfx();
     };
   }, [phase, tutorialStep, voiceEnabled]);
 
   useEffect(() => {
-    if (phase !== "countdown" || isPaused) return;
-    if (soundEnabled) {
-      playTone(countdown === 1 ? 784 : 587, 150);
+    if (isPlaying && isPouring && !isPaused) {
+      startPourSfx(soundEnabled);
+    } else {
+      stopPourSfx();
     }
+    return () => stopPourSfx();
+  }, [isPlaying, isPouring, isPaused, soundEnabled]);
+
+  useEffect(() => {
+    if (phase !== "countdown" || isPaused) return;
+    playSfx("countdown", soundEnabled);
     const timer = window.setTimeout(() => {
       if (countdown <= 1) {
-        if (soundEnabled) {
-          playTone(1046, 260);
-        }
+        playSfx("start", soundEnabled);
         finishedRef.current = false;
         startedAtRef.current = Date.now();
         setFillLevel(0);
@@ -554,9 +531,7 @@ export default function TeajiPlayPage() {
               : "Waduh, Jauh Banget!",
     });
 
-    if (soundEnabled) {
-      playTone(earned >= 8 ? 880 : 320, 180);
-    }
+    playSfx(earned >= 8 ? "success" : "wrong", soundEnabled);
 
     if (roundIndex + 1 >= TOTAL_ROUNDS) {
       window.setTimeout(() => finishGame(nextScores), 800);
