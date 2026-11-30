@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Lock, LogOut, Menu, X } from "lucide-react";
+import { ChevronDown, Lock, Menu, X } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   useMutationAddObservationNote,
@@ -13,7 +13,7 @@ import {
   useQueryGetSession,
   useQueryGetSettings,
 } from "@/api";
-import { logoFull } from "@/assets";
+import { logoFull, mascotWarning } from "@/assets";
 import type { ChildProfile, GameMode, LeaderboardPeriod } from "@/types";
 import {
   AddChildModal,
@@ -534,10 +534,12 @@ export default function DashboardPage() {
       {isLogoutConfirmOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
           <div className="w-full max-w-sm rounded-[32px] bg-white p-6 text-center shadow-2xl sm:p-7">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-100 text-mamoru-coral">
-              <LogOut className="h-7 w-7" />
-            </div>
-            <h3 className="mt-4 font-display text-2xl font-bold text-mamoru-ink">
+            <img
+              src={mascotWarning}
+              alt="Konfirmasi keluar"
+              className="mx-auto h-28 w-28 object-contain drop-shadow-sm"
+            />
+            <h3 className="mt-2 font-display text-2xl font-bold text-mamoru-ink">
               Keluar dari Mamoru?
             </h3>
             <p className="mt-1.5 text-sm text-slate-500">
