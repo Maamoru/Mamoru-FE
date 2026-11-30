@@ -108,14 +108,15 @@ export const DASHBOARD_GAMES: DashboardGameCard[] = [
       "bg-purple-100 text-purple-800",
       "bg-indigo-100 text-indigo-800",
     ],
-    cardBg: "bg-slate-50",
-    cardBorder: "border-slate-200",
-    btnStyle: "bg-slate-200 text-slate-500 cursor-not-allowed",
+    cardBg: "bg-purple-50/90",
+    cardBorder: "border-purple-200",
+    btnStyle:
+      "bg-mamoru-purple hover:brightness-95 text-white shadow-[0_5px_0_#7B2CBF]",
     image: gameColorTrain,
     description:
-      "Masukkan bola warna Merah, Hijau, dan Biru ke 5 gerbong kereta berjalan. Menunggu perangkat sensor bola Game 3 selesai.",
-    isAvailable: false,
-    hardwareLabel: "Hardware Game 3 Belum Tersedia",
+      "Masukkan bola warna Merah, Hijau, dan Biru ke 5 gerbong kereta berjalan bersama Jerapah, Dino, dan Koala.",
+    isAvailable: true,
+    hardwareLabel: "Mode Auto Demo / Sensor Bola",
   },
 ];
 

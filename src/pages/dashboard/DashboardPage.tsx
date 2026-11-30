@@ -77,6 +77,8 @@ export default function DashboardPage() {
       navigate(`/play/teaji/${resolvedChildId}`);
     } else if (mode === "FEED_MASCOT") {
       navigate(`/play/feed-mascot/${resolvedChildId}`);
+    } else if (mode === "COLOR_TRAIN") {
+      navigate(`/play/color-train/${resolvedChildId}`);
     }
   }
 

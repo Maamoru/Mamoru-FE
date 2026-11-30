@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, RotateCcw, Wifi, WifiOff } from "lucide-react";
+import { ArrowLeft, Bot, RotateCcw, Wifi, WifiOff } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import {
   useMutationRecordGameSession,
@@ -60,8 +60,9 @@ export default function FeedMascotPlayPage() {
   const [mood, setMood] = useState<"waiting" | "eating" | "angry" | "happy">(
     "waiting",
   );
+  const [isAutoDemo, setIsAutoDemo] = useState(true);
   const [feedback, setFeedback] = useState(
-    "Tekan tombol fisik warna makanan yang diminta mascot (atau tombol 1–4)!",
+    "Mode Auto Demo aktif! Klik Mode Manual atau tekan tombol warna fisik (1–4) kapan saja.",
   );
   const [isFinished, setIsFinished] = useState(false);
 
@@ -197,6 +198,7 @@ export default function FeedMascotPlayPage() {
       action: "PRESS" | "RELEASE";
     }) => {
       if (isFinished || event.action !== "PRESS") return;
+      setIsAutoDemo(false);
       const matched = FOOD_BUTTONS.find(
         (btn) => btn.buttonCode === event.button,
       );
@@ -206,6 +208,14 @@ export default function FeedMascotPlayPage() {
     },
     [handleSelectFood, isFinished],
   );
+
+  useEffect(() => {
+    if (!isAutoDemo || isFinished || mood !== "waiting") return;
+    const autoTimer = window.setTimeout(() => {
+      handleSelectFood(currentRequest.food);
+    }, 1150);
+    return () => window.clearTimeout(autoTimer);
+  }, [isAutoDemo, isFinished, mood, currentRequest, handleSelectFood]);
 
   useHardwareButtonEvents(!isFinished, handleHardwareEvent);
 
@@ -255,6 +265,19 @@ export default function FeedMascotPlayPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setIsAutoDemo((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+              isAutoDemo
+                ? "bg-mamoru-grass text-white shadow-2xs"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+            }`}
+          >
+            <Bot className="h-3.5 w-3.5" />
+            {isAutoDemo ? "Auto Demo: ON" : "Mode Manual"}
+          </button>
+
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${
               deviceStatus?.mqttConnected

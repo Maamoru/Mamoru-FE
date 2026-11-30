@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, RotateCcw, Wifi, WifiOff } from "lucide-react";
+import { ArrowLeft, Bot, RotateCcw, Wifi, WifiOff } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import {
   useMutationRecordGameSession,
@@ -56,9 +56,10 @@ export default function TeajiPlayPage() {
   const [timeLeft, setTimeLeft] = useState(TOTAL_SECONDS);
   const [fillLevel, setFillLevel] = useState(0);
   const [isPouring, setIsPouring] = useState(false);
+  const [isAutoDemo, setIsAutoDemo] = useState(true);
   const [roundScores, setRoundScores] = useState<number[]>([]);
   const [feedback, setFeedback] = useState(
-    "Tahan tombol fisik / tombol di bawah / Spasi lalu lepas tepat di garis target!",
+    "Mode Auto Demo aktif! Klik Mode Manual atau tekan tombol fisik/Spasi kapan saja.",
   );
   const [isFinished, setIsFinished] = useState(false);
 
@@ -191,6 +192,7 @@ export default function TeajiPlayPage() {
   const handleHardwareEvent = useCallback(
     (event: { action: "PRESS" | "RELEASE" }) => {
       if (isFinished) return;
+      setIsAutoDemo(false);
       if (event.action === "PRESS") {
         setIsPouring(true);
       } else {
@@ -199,6 +201,21 @@ export default function TeajiPlayPage() {
     },
     [handleRelease, isFinished],
   );
+
+  useEffect(() => {
+    if (!isAutoDemo || isFinished || isPouring || fillLevel > 0) return;
+    const startTimer = window.setTimeout(() => {
+      setIsPouring(true);
+    }, 550);
+    return () => window.clearTimeout(startTimer);
+  }, [isAutoDemo, isFinished, isPouring, fillLevel, roundIndex]);
+
+  useEffect(() => {
+    if (!isAutoDemo || isFinished || !isPouring) return;
+    if (fillLevel >= currentRound.target - 1) {
+      handleRelease();
+    }
+  }, [isAutoDemo, isFinished, isPouring, fillLevel, currentRound, handleRelease]);
 
   useHardwareButtonEvents(!isFinished, handleHardwareEvent);
 
@@ -255,6 +272,19 @@ export default function TeajiPlayPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setIsAutoDemo((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+              isAutoDemo
+                ? "bg-amber-500 text-white shadow-2xs"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+            }`}
+          >
+            <Bot className="h-3.5 w-3.5" />
+            {isAutoDemo ? "Auto Demo: ON" : "Mode Manual"}
+          </button>
+
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${
               deviceStatus?.mqttConnected

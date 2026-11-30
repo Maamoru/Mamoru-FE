@@ -119,9 +119,6 @@ export function GamesScreen({
       <div className="flex flex-col justify-between gap-3 pt-1 sm:flex-row sm:items-end">
         <div>
           <div className="mb-1.5 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-mamoru-sky">
-              3 Mode Permainan Mamoru
-            </span>
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
                 deviceStatus?.mqttConnected
@@ -136,7 +133,7 @@ export function GamesScreen({
               )}
               {deviceStatus?.mqttConnected
                 ? "MQTT Broker Terhubung"
-                : "Mode Simulasi Layar"}
+                : "Mode Auto Demo & Simulasi"}
             </span>
           </div>
           <h2 className="font-display text-xl font-bold text-mamoru-ink sm:text-2xl">

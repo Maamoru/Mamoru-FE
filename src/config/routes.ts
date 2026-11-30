@@ -12,6 +12,9 @@ const TeajiPlayPage = lazy(() => import("@/pages/play/TeajiPlayPage"));
 const FeedMascotPlayPage = lazy(
   () => import("@/pages/play/FeedMascotPlayPage"),
 );
+const ColorTrainPlayPage = lazy(
+  () => import("@/pages/play/ColorTrainPlayPage"),
+);
 const NotFoundPage = lazy(() => import("@/pages/not-found"));
 
 export const APP_ROUTES: AppRoute[] = [
@@ -81,6 +84,13 @@ export const APP_ROUTES: AppRoute[] = [
     description: "Permainan layar penuh Feed 3 Mascot (Mode SELECT) Mamoru.",
     access: "protected",
     component: FeedMascotPlayPage,
+  },
+  {
+    path: "/play/color-train/:childId",
+    title: "Game 3 · Color Train | Mamoru",
+    description: "Permainan layar penuh Color Train (Mode MOVE) Mamoru.",
+    access: "protected",
+    component: ColorTrainPlayPage,
   },
   {
     path: "*",
