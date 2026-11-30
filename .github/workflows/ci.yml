@@ -34,8 +34,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Coolify deployment
-        if: ${{ secrets.COOLIFY_TOKEN != '' }}
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: |
+          if [ -z "$COOLIFY_TOKEN" ]; then
+            echo "COOLIFY_TOKEN secret is not set; skipping deploy."
+            exit 0
+          fi
           curl -fsSL -X GET \
-            -H "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}" \
+            -H "Authorization: Bearer $COOLIFY_TOKEN" \
             "https://host.yanzz.dev/api/v1/deploy?uuid=s0eznzeo5iocaqtpgr60k5iu&force=true"
