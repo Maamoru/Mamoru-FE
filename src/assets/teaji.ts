@@ -1,6 +1,10 @@
 import mascotWarning from "./images/games/teaji/mascot-warning.png";
 import teajiCafeBg from "./images/games/teaji/teaji-cafe-bg.jpg";
 import teajiDispenser from "./images/games/teaji/teaji-dispenser.png";
+import teajiDrinkBlue from "./images/games/teaji/drink-blue.png";
+import teajiDrinkGreen from "./images/games/teaji/drink-green.png";
+import teajiDrinkRed from "./images/games/teaji/drink-red.png";
+import teajiDrinkYellow from "./images/games/teaji/drink-yellow.png";
 import teajiStopwatch from "./images/games/teaji/teaji-stopwatch.png";
 import teajiTipJar from "./images/games/teaji/teaji-tip-jar.png";
 import teajiDinoAngry from "./images/games/teaji/dino-angry.png";
@@ -28,6 +32,10 @@ export {
   teajiDinoSad,
   teajiDinoWatching,
   teajiDispenser,
+  teajiDrinkBlue,
+  teajiDrinkGreen,
+  teajiDrinkRed,
+  teajiDrinkYellow,
   teajiGiraffeAngry,
   teajiGiraffeHappy,
   teajiGiraffeIdle,

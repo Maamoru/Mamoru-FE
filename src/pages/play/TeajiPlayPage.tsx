@@ -8,7 +8,6 @@ import {
   Star,
   Volume2,
   VolumeX,
-  Wifi,
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -24,6 +23,10 @@ import {
   teajiDinoSad,
   teajiDinoWatching,
   teajiDispenser,
+  teajiDrinkBlue,
+  teajiDrinkGreen,
+  teajiDrinkRed,
+  teajiDrinkYellow,
   teajiGiraffeAngry,
   teajiGiraffeHappy,
   teajiGiraffeIdle,
@@ -43,6 +46,7 @@ import { MascotAvatar } from "../dashboard/components";
 import { GameSessionControls } from "./components";
 
 type MascotMood = "idle" | "watching" | "happy" | "sad" | "angry";
+type DrinkColor = "RED" | "YELLOW" | "BLUE" | "GREEN";
 
 interface TeajiSize {
   label: "Small" | "Medium" | "Large" | "Extra Large";
@@ -51,30 +55,107 @@ interface TeajiSize {
   cupClass: string;
 }
 
+interface TeajiFlavor {
+  color: DrinkColor;
+  name: string;
+  colorName: string;
+  keyHint: string;
+  icon: string;
+  streamClass: string;
+  liquidClass: string;
+  badgeClass: string;
+  btnClass: string;
+  ringClass: string;
+}
+
+interface TeajiRound {
+  size: TeajiSize;
+  flavor: TeajiFlavor;
+}
+
 const TEAJI_SIZES: TeajiSize[] = [
   {
     label: "Small",
     target: 30,
     maxCapacity: 60,
-    cupClass: "h-44 w-32 sm:h-52 sm:w-36 rounded-b-[28px]",
+    cupClass: "h-40 w-30 sm:h-48 sm:w-34 rounded-b-[28px]",
   },
   {
     label: "Medium",
     target: 50,
     maxCapacity: 90,
-    cupClass: "h-52 w-36 sm:h-60 sm:w-40 rounded-b-[32px]",
+    cupClass: "h-48 w-34 sm:h-54 sm:w-38 rounded-b-[32px]",
   },
   {
     label: "Large",
     target: 100,
     maxCapacity: 140,
-    cupClass: "h-56 w-36 sm:h-64 sm:w-42 rounded-b-[32px]",
+    cupClass: "h-52 w-34 sm:h-58 sm:w-40 rounded-b-[32px]",
   },
   {
     label: "Extra Large",
     target: 120,
     maxCapacity: 160,
-    cupClass: "h-60 w-40 sm:h-68 sm:w-44 rounded-b-[36px]",
+    cupClass: "h-56 w-36 sm:h-62 sm:w-42 rounded-b-[36px]",
+  },
+];
+
+const TEAJI_FLAVORS: TeajiFlavor[] = [
+  {
+    color: "RED",
+    name: "Stroberi",
+    colorName: "Merah",
+    keyHint: "1",
+    icon: teajiDrinkRed,
+    streamClass:
+      "from-[#FFE4E6] via-[#FB7185] to-[#E11D48] shadow-[0_0_18px_rgba(244,63,94,0.85)]",
+    liquidClass: "from-[#9F1239] via-[#F43F5E] to-[#FDA4AF]",
+    badgeClass: "bg-rose-100 text-rose-700 border-rose-300",
+    btnClass:
+      "bg-mamoru-coral text-white border-rose-300 shadow-[0_4px_0_#BE123C]",
+    ringClass: "ring-rose-300",
+  },
+  {
+    color: "YELLOW",
+    name: "Mangga",
+    colorName: "Kuning",
+    keyHint: "2",
+    icon: teajiDrinkYellow,
+    streamClass:
+      "from-[#FEF9C3] via-[#FACC15] to-[#D97706] shadow-[0_0_18px_rgba(250,204,21,0.85)]",
+    liquidClass: "from-[#92400E] via-[#F59E0B] to-[#FDE047]",
+    badgeClass: "bg-amber-100 text-amber-800 border-amber-300",
+    btnClass:
+      "bg-mamoru-yellow text-mamoru-ink border-amber-200 shadow-[0_4px_0_#B45309]",
+    ringClass: "ring-amber-200",
+  },
+  {
+    color: "BLUE",
+    name: "Biru Telang",
+    colorName: "Biru",
+    keyHint: "3",
+    icon: teajiDrinkBlue,
+    streamClass:
+      "from-[#E0F2FE] via-[#38BDF8] to-[#0284C7] shadow-[0_0_18px_rgba(56,189,248,0.85)]",
+    liquidClass: "from-[#075985] via-[#0EA5E9] to-[#7DD3FC]",
+    badgeClass: "bg-sky-100 text-sky-700 border-sky-300",
+    btnClass:
+      "bg-mamoru-sky text-white border-sky-200 shadow-[0_4px_0_#0369A1]",
+    ringClass: "ring-sky-200",
+  },
+  {
+    color: "GREEN",
+    name: "Matcha",
+    colorName: "Hijau",
+    keyHint: "4",
+    icon: teajiDrinkGreen,
+    streamClass:
+      "from-[#DCFCE7] via-[#4ADE80] to-[#16A34A] shadow-[0_0_18px_rgba(74,222,128,0.85)]",
+    liquidClass: "from-[#14532D] via-[#22C55E] to-[#86EFAC]",
+    badgeClass: "bg-emerald-100 text-emerald-700 border-emerald-300",
+    btnClass:
+      "bg-mamoru-grass text-white border-emerald-300 shadow-[0_4px_0_#15803D]",
+    ringClass: "ring-emerald-300",
   },
 ];
 
@@ -97,7 +178,7 @@ const CUSTOMERS: CustomerProfile[] = [
       angry: teajiDinoAngry,
     },
     offsetClass:
-      "-mb-2 h-64 w-64 sm:-mb-3 sm:h-84 sm:w-84 lg:h-[380px] lg:w-[380px]",
+      "-mb-2 h-60 w-60 sm:-mb-3 sm:h-76 sm:w-76 lg:h-[340px] lg:w-[340px]",
   },
   {
     id: "koala",
@@ -110,7 +191,7 @@ const CUSTOMERS: CustomerProfile[] = [
       angry: teajiKoalaAngry,
     },
     offsetClass:
-      "-mb-2 h-64 w-64 sm:-mb-3 sm:h-84 sm:w-84 lg:h-[380px] lg:w-[380px]",
+      "-mb-2 h-60 w-60 sm:-mb-3 sm:h-76 sm:w-76 lg:h-[340px] lg:w-[340px]",
   },
   {
     id: "giraffe",
@@ -123,33 +204,46 @@ const CUSTOMERS: CustomerProfile[] = [
       angry: teajiGiraffeAngry,
     },
     offsetClass:
-      "-mb-2 h-64 w-64 sm:-mb-3 sm:h-84 sm:w-84 lg:h-[380px] lg:w-[380px]",
+      "-mb-2 h-60 w-60 sm:-mb-3 sm:h-76 sm:w-76 lg:h-[340px] lg:w-[340px]",
   },
 ];
 
+const TUTORIAL_ROUND: TeajiRound = {
+  size: TEAJI_SIZES[1],
+  flavor: TEAJI_FLAVORS[3],
+};
+
 const TUTORIAL_STEPS = [
   {
-    title: "Maskot Datang Memesan!",
-    text: "Lihat pesanan di balon atas maskot. Setiap gelas punya garis hijau targetnya sendiri.",
+    title: "Lihat Rasa Pesanan Maskot!",
+    text: "Lihat awan di atas maskot. Dino pesan Teh Matcha (Tombol Hijau) ukuran Medium!",
   },
   {
-    title: "Tekan & Tahan untuk Tuang",
-    text: "Tahan tombol supaya teh boba mengalir dari keran langsung masuk ke dalam gelas!",
+    title: "Tekan & Tahan Tombol Warna Sama",
+    text: "Tekan dan tahan Tombol Hijau di perangkat atau meja bar supaya Teh Matcha mengalir ke gelas!",
   },
   {
     title: "Lepas Tepat di Garis Hijau",
-    text: "Begitu minuman menyentuh garis hijau, langsung lepas tombol biar dapat +10 poin!",
+    text: "Begitu minuman menyentuh garis hijau target, langsung lepas tombol untuk dapat +10 poin!",
   },
 ];
 
 const TOTAL_ROUNDS = 5;
 const TOTAL_SECONDS = 30;
 
-function generateRounds(): TeajiSize[] {
+function generateRounds(): TeajiRound[] {
   return Array.from({ length: TOTAL_ROUNDS }, () => {
-    const idx = Math.floor(Math.random() * TEAJI_SIZES.length);
-    return TEAJI_SIZES[idx];
+    const size = TEAJI_SIZES[Math.floor(Math.random() * TEAJI_SIZES.length)];
+    const flavor =
+      TEAJI_FLAVORS[Math.floor(Math.random() * TEAJI_FLAVORS.length)];
+    return { size, flavor };
   });
+}
+
+function getFlavorByColor(color: DrinkColor): TeajiFlavor {
+  return (
+    TEAJI_FLAVORS.find((item) => item.color === color) ?? TEAJI_FLAVORS[1]
+  );
 }
 
 function calculateTeajiRoundScore(filled: number, target: number): number {
@@ -213,11 +307,12 @@ export default function TeajiPlayPage() {
   const [deviceReady, setDeviceReady] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
 
-  const [rounds, setRounds] = useState<TeajiSize[]>(() => generateRounds());
+  const [rounds, setRounds] = useState<TeajiRound[]>(() => generateRounds());
   const [roundIndex, setRoundIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(TOTAL_SECONDS);
   const [fillLevel, setFillLevel] = useState(0);
   const [isPouring, setIsPouring] = useState(false);
+  const [pouringColor, setPouringColor] = useState<DrinkColor | null>(null);
   const [isAutoDemo, setIsAutoDemo] = useState(true);
   const [roundScores, setRoundScores] = useState<number[]>([]);
   const [judgment, setJudgment] = useState<{
@@ -232,10 +327,13 @@ export default function TeajiPlayPage() {
 
   const isPlaying = phase === "playing";
   const isTutorial = phase === "tutorial";
-  const currentRound = isTutorial ? TEAJI_SIZES[1] : rounds[roundIndex];
+  const currentRound = isTutorial ? TUTORIAL_ROUND : rounds[roundIndex];
   const currentCustomer = isTutorial
     ? CUSTOMERS[0]
     : CUSTOMERS[roundIndex % CUSTOMERS.length];
+  const activeFlavor = pouringColor
+    ? getFlavorByColor(pouringColor)
+    : currentRound.flavor;
 
   const finishGame = useCallback(
     (finalScores: number[]) => {
@@ -285,6 +383,7 @@ export default function TeajiPlayPage() {
         } else {
           setTutorialStep(0);
           setFillLevel(0);
+          setPouringColor(TUTORIAL_ROUND.flavor.color);
           setPhase("tutorial");
         }
       }, 650);
@@ -296,6 +395,7 @@ export default function TeajiPlayPage() {
       window.speechSynthesis.cancel();
     }
     setIsPouring(false);
+    setPouringColor(null);
     setFillLevel(0);
     setCountdown(3);
     setPhase("countdown");
@@ -309,15 +409,32 @@ export default function TeajiPlayPage() {
     setTimeLeft(TOTAL_SECONDS);
     setFillLevel(0);
     setIsPouring(false);
+    setPouringColor(null);
     setRoundScores([]);
     setJudgment(null);
     setCountdown(3);
     setPhase("countdown");
   }
 
+  const startPourWithColor = useCallback(
+    (color: DrinkColor, manual = true) => {
+      if (!isPlaying || isPaused || judgment) return;
+      if (manual) {
+        setIsAutoDemo(false);
+      }
+      setPouringColor(color);
+      setIsPouring(true);
+    },
+    [isPlaying, isPaused, judgment],
+  );
+
   useEffect(() => {
     if (phase !== "tutorial") return;
-    if (voiceEnabled && typeof window !== "undefined" && "speechSynthesis" in window) {
+    if (
+      voiceEnabled &&
+      typeof window !== "undefined" &&
+      "speechSynthesis" in window
+    ) {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(
         `${TUTORIAL_STEPS[tutorialStep].title}. ${TUTORIAL_STEPS[tutorialStep].text}`,
@@ -329,8 +446,10 @@ export default function TeajiPlayPage() {
 
     if (tutorialStep === 0) {
       setIsPouring(false);
+      setPouringColor(TUTORIAL_ROUND.flavor.color);
       setFillLevel(0);
     } else if (tutorialStep === 1) {
+      setPouringColor(TUTORIAL_ROUND.flavor.color);
       setFillLevel(0);
       setIsPouring(true);
       const t = window.setInterval(() => {
@@ -341,6 +460,7 @@ export default function TeajiPlayPage() {
         setIsPouring(false);
       };
     } else if (tutorialStep === 2) {
+      setPouringColor(TUTORIAL_ROUND.flavor.color);
       setIsPouring(false);
       setFillLevel(50);
     }
@@ -366,6 +486,7 @@ export default function TeajiPlayPage() {
         startedAtRef.current = Date.now();
         setFillLevel(0);
         setIsPouring(false);
+        setPouringColor(null);
         setPhase("playing");
       } else {
         setCountdown((prev) => prev - 1);
@@ -399,8 +520,8 @@ export default function TeajiPlayPage() {
     const interval = window.setInterval(() => {
       setFillLevel((prev) =>
         Math.min(
-          currentRound.maxCapacity,
-          prev + currentRound.maxCapacity / 44,
+          currentRound.size.maxCapacity,
+          prev + currentRound.size.maxCapacity / 44,
         ),
       );
     }, 40);
@@ -411,14 +532,19 @@ export default function TeajiPlayPage() {
     if (!isPlaying || !isPouring || isPaused) return;
     setIsPouring(false);
 
+    const isCorrectFlavor =
+      !pouringColor || pouringColor === currentRound.flavor.color;
     const roundedFill = Math.round(fillLevel);
-    const earned = calculateTeajiRoundScore(roundedFill, currentRound.target);
+    const earned = isCorrectFlavor
+      ? calculateTeajiRoundScore(roundedFill, currentRound.size.target)
+      : 0;
     const nextScores = [...roundScores, earned];
     setRoundScores(nextScores);
     setJudgment({
       earned,
-      label:
-        earned === 10
+      label: !isCorrectFlavor
+        ? `Salah Rasa! Pesannya ${currentRound.flavor.name}`
+        : earned === 10
           ? "Sempurna!"
           : earned >= 8
             ? "Mantap!"
@@ -428,22 +554,24 @@ export default function TeajiPlayPage() {
     });
 
     if (soundEnabled) {
-      playTone(earned >= 8 ? 880 : 440, 180);
+      playTone(earned >= 8 ? 880 : 320, 180);
     }
 
     if (roundIndex + 1 >= TOTAL_ROUNDS) {
-      window.setTimeout(() => finishGame(nextScores), 700);
+      window.setTimeout(() => finishGame(nextScores), 800);
     } else {
       window.setTimeout(() => {
         setRoundIndex((prev) => prev + 1);
         setFillLevel(0);
+        setPouringColor(null);
         setJudgment(null);
-      }, 850);
+      }, 950);
     }
   }, [
     isPlaying,
     isPouring,
     isPaused,
+    pouringColor,
     fillLevel,
     currentRound,
     roundScores,
@@ -453,31 +581,56 @@ export default function TeajiPlayPage() {
   ]);
 
   const handleHardwareEvent = useCallback(
-    (event: { action: "PRESS" | "RELEASE" }) => {
+    (event: {
+      button: "RED" | "BLUE" | "YELLOW" | "GREEN";
+      action: "PRESS" | "RELEASE";
+    }) => {
       if (!isPlaying || isPaused) return;
-      setIsAutoDemo(false);
       if (event.action === "PRESS") {
-        setIsPouring(true);
+        startPourWithColor(event.button, true);
       } else {
         handleRelease();
       }
     },
-    [isPlaying, isPaused, handleRelease],
+    [isPlaying, isPaused, startPourWithColor, handleRelease],
   );
 
   useEffect(() => {
-    if (!isPlaying || !isAutoDemo || isPouring || isPaused || fillLevel > 0) {
+    if (
+      !isPlaying ||
+      !isAutoDemo ||
+      isPouring ||
+      isPaused ||
+      judgment ||
+      fillLevel > 0
+    ) {
       return;
     }
     const startTimer = window.setTimeout(() => {
-      setIsPouring(true);
+      startPourWithColor(currentRound.flavor.color, false);
     }, 650);
     return () => window.clearTimeout(startTimer);
-  }, [isPlaying, isAutoDemo, isPouring, isPaused, fillLevel, roundIndex]);
+  }, [
+    isPlaying,
+    isAutoDemo,
+    isPouring,
+    isPaused,
+    judgment,
+    fillLevel,
+    roundIndex,
+    currentRound,
+    startPourWithColor,
+  ]);
 
   useEffect(() => {
     if (!isPlaying || !isAutoDemo || !isPouring || isPaused) return;
-    if (fillLevel >= currentRound.target - 1) {
+    const demoTarget =
+      roundIndex === 1
+        ? Math.max(8, currentRound.size.target - 16)
+        : roundIndex === 3
+          ? Math.min(currentRound.size.maxCapacity - 2, currentRound.size.target + 42)
+          : currentRound.size.target - 1;
+    if (fillLevel >= demoTarget) {
       handleRelease();
     }
   }, [
@@ -486,6 +639,7 @@ export default function TeajiPlayPage() {
     isPouring,
     isPaused,
     fillLevel,
+    roundIndex,
     currentRound,
     handleRelease,
   ]);
@@ -494,14 +648,24 @@ export default function TeajiPlayPage() {
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.code === "Space" && !event.repeat && isPlaying && !isPaused) {
+      if (!isPlaying || isPaused || event.repeat) return;
+      if (event.code === "Space") {
         event.preventDefault();
-        setIsAutoDemo(false);
-        setIsPouring(true);
+        startPourWithColor(currentRound.flavor.color, true);
+        return;
+      }
+      const matched = TEAJI_FLAVORS.find((f) => f.keyHint === event.key);
+      if (matched) {
+        event.preventDefault();
+        startPourWithColor(matched.color, true);
       }
     }
     function handleKeyUp(event: KeyboardEvent) {
-      if (event.code === "Space" && isPlaying && !isPaused) {
+      if (!isPlaying || isPaused) return;
+      if (
+        event.code === "Space" ||
+        TEAJI_FLAVORS.some((f) => f.keyHint === event.key)
+      ) {
         event.preventDefault();
         handleRelease();
       }
@@ -512,7 +676,7 @@ export default function TeajiPlayPage() {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
     };
-  }, [isPlaying, isPaused, handleRelease]);
+  }, [isPlaying, isPaused, currentRound, startPourWithColor, handleRelease]);
 
   if (isLoading) {
     return <LoadingSpinner />;
@@ -521,20 +685,26 @@ export default function TeajiPlayPage() {
   const totalScore = roundScores.reduce((sum, s) => sum + s, 0);
   const fillPct = Math.min(
     100,
-    Math.round((fillLevel / currentRound.maxCapacity) * 100),
+    Math.round((fillLevel / currentRound.size.maxCapacity) * 100),
   );
   const targetPct = Math.round(
-    (currentRound.target / currentRound.maxCapacity) * 100,
+    (currentRound.size.target / currentRound.size.maxCapacity) * 100,
   );
-  const mascotMood: MascotMood = judgment
-    ? judgment.earned >= 8
+  const mascotMood: MascotMood = isTutorial
+    ? tutorialStep === 2
       ? "happy"
-      : judgment.earned >= 4
-        ? "sad"
-        : "angry"
-    : isPouring
-      ? "watching"
-      : "idle";
+      : tutorialStep === 1
+        ? "watching"
+        : "idle"
+    : judgment
+      ? judgment.earned >= 8
+        ? "happy"
+        : judgment.earned >= 4
+          ? "sad"
+          : "angry"
+      : isPouring
+        ? "watching"
+        : "idle";
 
   return (
     <div className="relative flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#2C1E1A] select-none">
@@ -544,7 +714,7 @@ export default function TeajiPlayPage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom"
       />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/20" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/15" />
 
       <GameSessionControls
         variant="dark"
@@ -676,20 +846,14 @@ export default function TeajiPlayPage() {
       {phase === "connecting" && (
         <div className="relative z-40 flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-sm rounded-[36px] border-4 border-[#8D5524] bg-[#FFFDF8] p-8 text-center shadow-2xl">
-            <div
-              className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full transition ${
-                deviceReady
-                  ? "bg-emerald-100 text-mamoru-grass"
-                  : "animate-pulse bg-amber-100 text-amber-600"
+            <img
+              src={deviceReady ? teajiDinoHappy : teajiDinoWatching}
+              alt={deviceReady ? "Perangkat siap" : "Menghubungkan perangkat"}
+              className={`mx-auto h-28 w-28 object-contain drop-shadow-sm ${
+                deviceReady ? "" : "animate-pulse"
               }`}
-            >
-              {deviceReady ? (
-                <Check className="h-9 w-9" />
-              ) : (
-                <Wifi className="h-8 w-8" />
-              )}
-            </div>
-            <h2 className="mt-4 font-display text-2xl font-bold text-[#4A2C1D]">
+            />
+            <h2 className="mt-3 font-display text-2xl font-bold text-[#4A2C1D]">
               {deviceReady
                 ? "Perangkat Siap!"
                 : "Menghubungkan Perangkat..."}
@@ -723,29 +887,33 @@ export default function TeajiPlayPage() {
       {phase === "finished" && (
         <div className="relative z-40 flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-md rounded-[36px] border-4 border-[#8D5524] bg-[#FFFDF8] p-8 text-center shadow-2xl">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-500">
-              <Star className="h-9 w-9 fill-current" />
-            </div>
-            <h1 className="mt-4 font-display text-3xl font-bold text-[#4A2C1D]">
-              Shift Bar Teaji Selesai!
+            <img
+              src={totalScore >= 30 ? teajiDinoHappy : teajiDinoSad}
+              alt={totalScore >= 30 ? "Hebat!" : "Ayo coba lagi!"}
+              className="mx-auto h-32 w-32 object-contain drop-shadow-sm"
+            />
+            <h1 className="mt-3 font-display text-3xl font-bold text-[#4A2C1D]">
+              {totalScore >= 30
+                ? "Hebat! Shift Bar Selesai!"
+                : "Yuk Coba Lagi!"}
             </h1>
             <p className="mt-2 text-sm text-slate-600">
               {child ? `${child.name} melayani` : "Kamu melayani"}{" "}
               <strong>{roundScores.length} pelanggan</strong> dengan total skor{" "}
               <strong>{totalScore} / 50</strong>.
             </p>
-            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="mt-6 grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={handleRestart}
-                className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl bg-mamoru-yellow px-6 py-3 font-display text-sm font-bold text-mamoru-ink shadow-[0_4px_0_#D97706]"
+                className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl bg-mamoru-yellow py-3 font-display text-sm font-bold text-mamoru-ink shadow-[0_4px_0_#D97706]"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>Main Lagi</span>
               </button>
               <Link
                 to="/dashboard"
-                className="inline-flex items-center justify-center rounded-2xl bg-slate-100 px-6 py-3 font-display text-sm font-bold text-slate-700"
+                className="inline-flex items-center justify-center rounded-2xl border-2 border-slate-200 bg-white py-3 font-display text-sm font-bold text-slate-700 hover:bg-slate-50"
               >
                 Dashboard
               </Link>
@@ -755,34 +923,23 @@ export default function TeajiPlayPage() {
       )}
 
       {(isPlaying || isTutorial) && (
-        <div
-          className="relative z-20 flex flex-1 flex-col justify-end"
-          onMouseDown={() => {
-            if (!isPlaying || isPaused) return;
-            setIsAutoDemo(false);
-            setIsPouring(true);
-          }}
-          onMouseUp={handleRelease}
-          onTouchStart={(event) => {
-            if (!isPlaying || isPaused) return;
-            event.preventDefault();
-            setIsAutoDemo(false);
-            setIsPouring(true);
-          }}
-          onTouchEnd={(event) => {
-            if (!isPlaying || isPaused) return;
-            event.preventDefault();
-            handleRelease();
-          }}
-        >
+        <div className="relative z-20 flex flex-1 flex-col justify-end">
           {isTutorial && (
-            <div className="absolute left-1/2 top-14 z-40 w-[92%] max-w-md -translate-x-1/2">
+            <div
+              className={`absolute z-40 w-[86%] max-w-xs sm:max-w-sm transition-all duration-300 ${
+                tutorialStep === 0
+                  ? "right-4 top-16 sm:left-[50%] sm:right-auto"
+                  : tutorialStep === 1
+                    ? "left-1/2 bottom-[136px] -translate-x-1/2 sm:bottom-[148px]"
+                    : "left-4 top-16 sm:left-12"
+              }`}
+            >
               <motion.div
                 key={tutorialStep}
                 initial={{ opacity: 0, y: -10, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.25 }}
-                className="relative rounded-[28px] border-4 border-amber-300 bg-white/95 px-5 py-3 text-center shadow-[0_14px_36px_rgba(0,0,0,0.3)]"
+                className="relative rounded-[28px] border-4 border-amber-300 bg-white/95 px-5 py-3.5 text-center shadow-[0_14px_36px_rgba(0,0,0,0.3)]"
               >
                 <span className="inline-block rounded-full bg-amber-100 px-3 py-0.5 font-display text-[11px] font-bold text-amber-900">
                   Panduan {tutorialStep + 1} / {TUTORIAL_STEPS.length}
@@ -814,14 +971,13 @@ export default function TeajiPlayPage() {
                     </button>
                   )}
                 </div>
-                <div className="absolute -bottom-2.5 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-b-4 border-r-4 border-amber-300 bg-white" />
               </motion.div>
             </div>
           )}
 
-          <div className="relative flex w-full flex-1 items-end justify-between pl-4 pr-0 sm:pl-12">
+          <div className="relative flex w-full flex-1 items-end justify-between pl-4 pr-0 sm:pl-10">
             <div className="relative z-30 hidden flex-col items-center sm:flex">
-              <div className="relative mb-[-6px] flex h-36 w-32 items-center justify-center lg:h-40 lg:w-36">
+              <div className="relative mb-[-6px] flex h-34 w-30 items-center justify-center lg:h-38 lg:w-34">
                 <img
                   src={teajiTipJar}
                   alt="Tip Jar"
@@ -834,7 +990,7 @@ export default function TeajiPlayPage() {
                   </span>
                 </div>
               </div>
-              <div className="h-2.5 w-28 rounded-full bg-black/30 blur-[2px]" />
+              <div className="h-2.5 w-26 rounded-full bg-black/30 blur-[2px]" />
             </div>
 
             <AnimatePresence mode="wait">
@@ -850,35 +1006,52 @@ export default function TeajiPlayPage() {
                 transition={{ duration: 0.3 }}
                 className="relative z-20 flex flex-col items-center"
               >
-                <div className="relative mb-2 rounded-3xl border-[4px] border-[#4A2C1D] bg-[#FFFDF8] px-5 py-2.5 shadow-xl">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
-                    {judgment
-                      ? judgment.label
-                      : mascotMood === "watching"
-                        ? `${currentCustomer.name} memperhatikan...`
-                        : `${currentCustomer.name} pesan`}
-                  </p>
-                  <p className="font-display text-xl font-bold text-[#3A251E] sm:text-2xl">
+                <div className="relative mb-2 flex items-center gap-3 rounded-[30px] border-[4px] border-[#4A2C1D] bg-[#FFFDF8] px-4 py-2.5 shadow-xl">
+                  <img
+                    src={currentRound.flavor.icon}
+                    alt={currentRound.flavor.name}
+                    className="h-14 w-12 shrink-0 object-contain drop-shadow-xs sm:h-16 sm:w-14"
+                  />
+                  <div className="text-left">
                     {judgment ? (
-                      <span
-                        className={
-                          judgment.earned >= 8
-                            ? "text-mamoru-grass"
-                            : "text-amber-600"
-                        }
-                      >
-                        +{judgment.earned} Poin!
-                      </span>
+                      <>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
+                          {judgment.label}
+                        </p>
+                        <p
+                          className={`font-display text-xl font-bold sm:text-2xl ${
+                            judgment.earned >= 8
+                              ? "text-mamoru-grass"
+                              : judgment.earned >= 4
+                                ? "text-amber-600"
+                                : "text-rose-500"
+                          }`}
+                        >
+                          +{judgment.earned} Poin!
+                        </p>
+                      </>
                     ) : (
                       <>
-                        {currentRound.label} ·{" "}
-                        <span className="text-mamoru-grass">
-                          {currentRound.target}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${currentRound.flavor.badgeClass}`}
+                          >
+                            Tombol {currentRound.flavor.colorName}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 font-display text-lg font-bold leading-tight text-[#3A251E] sm:text-xl">
+                          {currentRound.flavor.name} ·{" "}
+                          <span className="text-mamoru-grass">
+                            {currentRound.size.target}
+                          </span>
+                        </p>
+                        <p className="text-[11px] font-semibold text-slate-500">
+                          {currentRound.size.label}
+                        </p>
                       </>
                     )}
-                  </p>
-                  <div className="absolute -bottom-2.5 left-10 h-4 w-4 rotate-45 border-b-[4px] border-r-[4px] border-[#4A2C1D] bg-[#FFFDF8]" />
+                  </div>
+                  <div className="absolute -bottom-2.5 left-12 h-4 w-4 rotate-45 border-b-[4px] border-r-[4px] border-[#4A2C1D] bg-[#FFFDF8]" />
                 </div>
 
                 <img
@@ -891,11 +1064,9 @@ export default function TeajiPlayPage() {
 
             <div className="relative z-30 flex items-end">
               <div className="relative flex flex-col items-end">
-                <div className="relative -mr-4 w-[300px] sm:w-[370px] lg:w-[420px]">
+                <div className="relative -mr-4 w-[290px] sm:w-[360px] lg:w-[405px]">
                   <motion.div
-                    animate={
-                      isPouring ? { y: [0, 1.5, 0] } : { y: 0 }
-                    }
+                    animate={isPouring ? { y: [0, 1.5, 0] } : { y: 0 }}
                     transition={{
                       repeat: isPouring ? Infinity : 0,
                       duration: 0.25,
@@ -919,7 +1090,9 @@ export default function TeajiPlayPage() {
                   </motion.div>
 
                   {isPouring && (
-                    <div className="pointer-events-none absolute left-[8.5%] top-[80%] z-10 h-[280px] w-3.5 -translate-x-1/2 rounded-b-full bg-gradient-to-b from-[#FEF3C7] via-[#F59E0B] to-[#D97706] shadow-[0_0_18px_rgba(251,191,36,0.9)]" />
+                    <div
+                      className={`pointer-events-none absolute left-[8.5%] top-[80%] z-10 h-[270px] w-3.5 -translate-x-1/2 rounded-b-full bg-gradient-to-b ${activeFlavor.streamClass}`}
+                    />
                   )}
                 </div>
 
@@ -934,48 +1107,88 @@ export default function TeajiPlayPage() {
                         transition={{ duration: 0.3 }}
                         className="flex flex-col items-center"
                       >
-                        <div
-                          className={`relative z-20 overflow-hidden rounded-t-xl border-[5px] border-[#FFF7E0] bg-white/20 shadow-[0_14px_30px_rgba(45,22,8,0.38)] backdrop-blur-[2px] ${currentRound.cupClass}`}
-                        >
-                          <div className="pointer-events-none absolute inset-y-3 left-2.5 z-30 w-2 rounded-full bg-white/35" />
-                          <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-2 bg-white/30" />
+                        <div className="relative z-20 flex flex-col items-center">
+                          <div className="relative z-30 -mb-1.5 h-3.5 w-[108%] rounded-full border-2 border-white/95 bg-gradient-to-b from-white/90 to-[#FFF7E0]/75 shadow-[0_3px_8px_rgba(45,22,8,0.22)]" />
 
                           <div
-                            className="absolute inset-x-0 z-20 border-t-[4px] border-dashed border-[#4ADE80] shadow-[0_0_8px_rgba(74,222,128,0.95)]"
-                            style={{ bottom: `${targetPct}%` }}
+                            className={`relative overflow-hidden shadow-[0_14px_30px_rgba(45,22,8,0.34)] ${currentRound.size.cupClass}`}
+                            style={{
+                              clipPath:
+                                "polygon(2% 0%, 98% 0%, 88% 100%, 12% 100%)",
+                              borderRadius: "0 0 28px 28px",
+                            }}
                           >
-                            <span className="absolute -top-6 right-1.5 rounded-full bg-[#16A34A] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                              {currentRound.target}
-                            </span>
-                          </div>
+                            <div className="pointer-events-none absolute inset-0 border-x-[5px] border-b-[6px] border-white/80 bg-gradient-to-br from-white/35 via-white/15 to-amber-100/20 backdrop-blur-[2px]" />
 
-                          <div
-                            className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#78350F] via-[#D97706] to-[#FBBF24] transition-all duration-75"
-                            style={{ height: `${fillPct}%` }}
-                          >
-                            <div className="h-4 w-full rounded-b-md bg-gradient-to-b from-[#FFFBEB] to-[#FEF3C7]/90" />
-                            <div className="absolute inset-x-3 bottom-2 flex justify-around">
-                              <span className="h-3.5 w-3.5 rounded-full bg-[#29150E]" />
-                              <span className="h-3.5 w-3.5 rounded-full bg-[#29150E]" />
-                              <span className="h-3.5 w-3.5 rounded-full bg-[#29150E]" />
-                              <span className="h-3.5 w-3.5 rounded-full bg-[#29150E]" />
+                            <div
+                              className="absolute inset-x-0 z-20 border-t-[4px] border-dashed border-[#4ADE80] shadow-[0_0_8px_rgba(74,222,128,0.95)]"
+                              style={{ bottom: `${targetPct}%` }}
+                            >
+                              <span className="absolute -top-6 right-4 rounded-full bg-[#16A34A] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                                {currentRound.size.target}
+                              </span>
+                            </div>
+
+                            <div
+                              className={`absolute inset-x-0 bottom-0 bg-gradient-to-t transition-all duration-75 ${activeFlavor.liquidClass}`}
+                              style={{ height: `${fillPct}%` }}
+                            >
+                              {fillPct >= 6 && (
+                                <div className="relative z-10 h-3.5 w-full bg-gradient-to-b from-[#FFFDF7] via-[#FEF3C7]/90 to-transparent" />
+                              )}
+                            </div>
+
+                            <div className="pointer-events-none absolute inset-x-0 bottom-1 z-[15] h-10">
+                              {[
+                                { left: "16%", bottom: "2px", size: 12 },
+                                { left: "26%", bottom: "1px", size: 13 },
+                                { left: "37%", bottom: "3px", size: 12 },
+                                { left: "48%", bottom: "1px", size: 13 },
+                                { left: "59%", bottom: "2px", size: 12 },
+                                { left: "70%", bottom: "1px", size: 13 },
+                                { left: "79%", bottom: "3px", size: 11 },
+                                { left: "22%", bottom: "11px", size: 11 },
+                                { left: "34%", bottom: "12px", size: 12 },
+                                { left: "46%", bottom: "10px", size: 11 },
+                                { left: "58%", bottom: "12px", size: 12 },
+                                { left: "69%", bottom: "10px", size: 11 },
+                                { left: "40%", bottom: "20px", size: 10 },
+                                { left: "54%", bottom: "19px", size: 11 },
+                              ].map((pearl, idx) => (
+                                <span
+                                  key={idx}
+                                  style={{
+                                    left: pearl.left,
+                                    bottom: pearl.bottom,
+                                    width: `${pearl.size}px`,
+                                    height: `${pearl.size}px`,
+                                  }}
+                                  className="absolute -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_32%_30%,#6B3A22_0%,#2C140A_58%,#160904_100%)] shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
+                                >
+                                  <span className="absolute left-[24%] top-[20%] h-[3px] w-[3px] rounded-full bg-amber-100/75" />
+                                </span>
+                              ))}
+                            </div>
+
+                            <div className="pointer-events-none absolute inset-y-3 left-3.5 z-30 w-2.5 -rotate-[2.5deg] rounded-full bg-gradient-to-b from-white/55 via-white/25 to-transparent" />
+                            <div className="pointer-events-none absolute inset-y-6 right-4 z-30 w-1.5 rotate-[2.5deg] rounded-full bg-white/20" />
+                            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-2.5 bg-white/30" />
+
+                            <div className="relative z-10 flex h-full items-center justify-center">
+                              <span className="rounded-xl bg-[#241612]/75 px-2.5 py-0.5 font-display text-2xl font-bold text-white shadow-sm">
+                                {Math.round(fillLevel)}
+                              </span>
                             </div>
                           </div>
-
-                          <div className="relative z-10 flex h-full items-center justify-center">
-                            <span className="rounded-xl bg-[#241612]/75 px-2.5 py-0.5 font-display text-2xl font-bold text-white">
-                              {Math.round(fillLevel)}
-                            </span>
-                          </div>
                         </div>
-                        <div className="h-2.5 w-32 rounded-full bg-black/35 blur-[2px]" />
+                        <div className="h-2.5 w-28 rounded-full bg-black/35 blur-[2px]" />
                       </motion.div>
                     </AnimatePresence>
                   </div>
 
                   <div className="hidden flex-col items-center sm:flex">
                     <div
-                      className={`relative mb-[-6px] flex h-32 w-32 items-center justify-center lg:h-36 lg:w-36 ${
+                      className={`relative mb-[-6px] aspect-[603/640] w-32 lg:w-36 ${
                         timeLeft <= 8 && isPlaying ? "animate-pulse" : ""
                       }`}
                     >
@@ -984,11 +1197,11 @@ export default function TeajiPlayPage() {
                         alt="Stopwatch"
                         className="h-full w-full object-contain drop-shadow-[0_10px_16px_rgba(45,22,8,0.38)]"
                       />
-                      <div className="pointer-events-none absolute left-[46%] top-[57%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-white">
-                        <span className="font-display text-3xl font-bold leading-none">
+                      <div className="pointer-events-none absolute left-[65.6%] top-[67.7%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-white">
+                        <span className="font-display text-2xl font-bold leading-none lg:text-3xl">
                           {timeLeft}
                         </span>
-                        <span className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-amber-300">
+                        <span className="mt-0.5 text-[8px] font-bold uppercase tracking-widest text-amber-300">
                           Detik
                         </span>
                       </div>
@@ -1001,21 +1214,57 @@ export default function TeajiPlayPage() {
           </div>
 
           <div className="relative z-30">
-            <div className="h-7 border-t-[5px] border-[#F1C48F] bg-gradient-to-b from-[#9E5B2D] via-[#844920] to-[#6B3917] shadow-[0_-6px_18px_rgba(45,22,8,0.35)]" />
+            <div className="h-6 border-t-[5px] border-[#F1C48F] bg-gradient-to-b from-[#9E5B2D] via-[#844920] to-[#6B3917] shadow-[0_-6px_18px_rgba(45,22,8,0.35)]" />
             <div
-              className="h-16 border-t-[4px] border-[#4A250E] shadow-[0_-4px_20px_rgba(0,0,0,0.4)] sm:h-20"
+              className="border-t-[4px] border-[#4A250E] px-3 py-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.4)] sm:px-6 sm:py-3"
               style={{
                 background:
                   "repeating-linear-gradient(180deg, #633315 0px, #633315 16px, #51280F 16px, #51280F 20px)",
               }}
             >
-              <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-6 sm:hidden">
-                <span className="rounded-xl bg-[#241612]/70 px-3 py-1 font-display text-sm font-bold text-amber-200">
-                  ★ {totalScore} / 50
-                </span>
-                <span className="rounded-xl bg-[#241612]/70 px-3 py-1 font-display text-sm font-bold text-white">
-                  {timeLeft}s
-                </span>
+              <div className="mx-auto flex max-w-2xl items-center justify-center gap-2 sm:gap-3.5">
+                {TEAJI_FLAVORS.map((flavor) => {
+                  const isHighlighted =
+                    isTutorial &&
+                    tutorialStep === 1 &&
+                    flavor.color === TUTORIAL_ROUND.flavor.color;
+                  const isActivePour =
+                    isPouring && activeFlavor.color === flavor.color;
+
+                  return (
+                    <button
+                      key={flavor.color}
+                      type="button"
+                      onMouseDown={() => startPourWithColor(flavor.color, true)}
+                      onMouseUp={handleRelease}
+                      onMouseLeave={() => {
+                        if (isPouring) handleRelease();
+                      }}
+                      onTouchStart={(event) => {
+                        event.preventDefault();
+                        startPourWithColor(flavor.color, true);
+                      }}
+                      onTouchEnd={(event) => {
+                        event.preventDefault();
+                        handleRelease();
+                      }}
+                      className={`flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 px-2.5 py-2 font-display text-xs font-bold transition active:translate-y-1 sm:px-4 sm:py-2.5 sm:text-sm ${flavor.btnClass} ${
+                        isHighlighted
+                          ? `animate-pulse ring-4 ${flavor.ringClass} scale-105`
+                          : isActivePour
+                            ? "translate-y-1 brightness-110"
+                            : ""
+                      }`}
+                    >
+                      <img
+                        src={flavor.icon}
+                        alt={flavor.name}
+                        className="h-7 w-6 object-contain drop-shadow-xs sm:h-8 sm:w-7"
+                      />
+                      <span className="truncate">{flavor.colorName}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
