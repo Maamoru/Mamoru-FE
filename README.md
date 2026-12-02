@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://maamoru.my.id">Live Demo (maamoru.my.id)</a> ·
+  <a href="https://youtu.be/e2guijHJPCM">Video Demo (YouTube)</a> ·
   <a href="https://github.com/Maamoru">Organisasi Maamoru</a> ·
   <a href="https://github.com/Maamoru/Mamoru-BE">Backend</a> ·
   <a href="https://github.com/Maamoru/Mamoru-Game-1-2">IoT Game 1 &amp; 2</a> ·
