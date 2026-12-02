@@ -13,8 +13,10 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   useMutationRecordGameSession,
   useQueryGetChildren,
+  useQueryGetDeviceReadiness,
   useQueryGetSettings,
 } from "@/api";
+import { IS_PRODUCTION_MODE } from "@/config";
 import {
   teajiBobaPile,
   teajiCafeBg,
@@ -294,7 +296,12 @@ export default function TeajiPlayPage() {
   const [fillLevel, setFillLevel] = useState(0);
   const [isPouring, setIsPouring] = useState(false);
   const [pouringColor, setPouringColor] = useState<DrinkColor | null>(null);
-  const [isAutoDemo, setIsAutoDemo] = useState(true);
+  const [isAutoDemo, setIsAutoDemo] = useState(!IS_PRODUCTION_MODE);
+  const pendingSkipTutorialRef = useRef(false);
+  const { data: deviceReadiness } = useQueryGetDeviceReadiness({
+    enabled: IS_PRODUCTION_MODE && phase === "connecting",
+    refetchInterval: 2000,
+  });
   const [roundScores, setRoundScores] = useState<number[]>([]);
   const [judgment, setJudgment] = useState<{
     earned: number;
@@ -355,8 +362,14 @@ export default function TeajiPlayPage() {
   );
 
   function startConnecting(skipTutorial = false) {
+    pendingSkipTutorialRef.current = skipTutorial;
     setDeviceReady(false);
     setPhase("connecting");
+
+    if (IS_PRODUCTION_MODE) {
+      return;
+    }
+
     window.setTimeout(() => {
       setDeviceReady(true);
       window.setTimeout(() => {
@@ -372,6 +385,30 @@ export default function TeajiPlayPage() {
       }, 650);
     }, 900);
   }
+
+  useEffect(() => {
+    if (!IS_PRODUCTION_MODE || phase !== "connecting") return;
+    const controllerReady =
+      Boolean(deviceReadiness?.hardwareOnline) ||
+      deviceReadiness?.devices.some(
+        (d) => d.key === "GAME_1_2_BUTTONS" && d.status === "READY",
+      );
+    if (!controllerReady) return;
+
+    setDeviceReady(true);
+    const timer = window.setTimeout(() => {
+      if (pendingSkipTutorialRef.current) {
+        setCountdown(3);
+        setPhase("countdown");
+      } else {
+        setTutorialStep(0);
+        setFillLevel(0);
+        setPouringColor(TUTORIAL_ROUND.flavor.color);
+        setPhase("tutorial");
+      }
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [phase, deviceReadiness]);
 
   function startCountdown() {
     stopVoiceover();

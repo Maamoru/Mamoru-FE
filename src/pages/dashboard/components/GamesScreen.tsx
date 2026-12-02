@@ -1,4 +1,5 @@
 import { Lock, Play } from "lucide-react";
+import { IS_PRODUCTION_MODE } from "@/config";
 import { statStarsIcon, statStreakIcon, statTimerIcon } from "@/assets";
 import type { ChildProfile, GameMode } from "@/types";
 import { DASHBOARD_GAMES } from "../config";
@@ -147,11 +148,15 @@ export function GamesScreen({
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {DASHBOARD_GAMES.map((game) => (
+        {DASHBOARD_GAMES.map((game) => {
+          const canPlay =
+            game.isAvailable &&
+            !(IS_PRODUCTION_MODE && game.id === "COLOR_TRAIN");
+          return (
           <article
             key={game.id}
             className={`flex flex-col justify-between rounded-[28px] border-2 p-5 transition duration-200 sm:p-6 ${
-              game.isAvailable
+              canPlay
                 ? `${game.cardBg} ${game.cardBorder} hover:-translate-y-1 hover:shadow-xl`
                 : `${game.cardBg} ${game.cardBorder} opacity-80`
             }`}
@@ -162,7 +167,7 @@ export function GamesScreen({
                   src={game.image}
                   alt={game.title}
                   className={`h-full w-full object-contain ${
-                    game.isAvailable ? "" : "grayscale"
+                    canPlay ? "" : "grayscale"
                   }`}
                 />
               </div>
@@ -182,7 +187,7 @@ export function GamesScreen({
             </div>
 
             <div className="mt-6 border-t border-slate-200/60 pt-4">
-              {game.isAvailable ? (
+              {canPlay ? (
                 <button
                   type="button"
                   onClick={() => onPlayGame(game.id)}
@@ -203,7 +208,8 @@ export function GamesScreen({
               )}
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

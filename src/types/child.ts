@@ -70,11 +70,14 @@ export interface ParentSetting {
 }
 
 export interface DeviceReadiness {
+  appMode?: "demo" | "production";
   mqttConnected: boolean;
+  hardwareOnline?: boolean;
+  lastHeartbeatAt?: string | null;
   devices: Array<{
     key: string;
     name: string;
     modes: GameMode[];
-    status: "READY" | "OFFLINE" | "COMING_SOON";
+    status: "READY" | "STANDBY" | "OFFLINE" | "COMING_SOON";
   }>;
 }

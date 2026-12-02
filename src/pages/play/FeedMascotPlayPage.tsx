@@ -14,8 +14,10 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   useMutationRecordGameSession,
   useQueryGetChildren,
+  useQueryGetDeviceReadiness,
   useQueryGetSettings,
 } from "@/api";
+import { IS_PRODUCTION_MODE } from "@/config";
 import {
   feedDinoEating,
   feedDinoHungry,
@@ -176,7 +178,12 @@ export default function FeedMascotPlayPage() {
     servedFood?: FoodId;
     text: string;
   } | null>(null);
-  const [isAutoDemo, setIsAutoDemo] = useState(true);
+  const [isAutoDemo, setIsAutoDemo] = useState(!IS_PRODUCTION_MODE);
+  const pendingSkipTutorialRef = useRef(false);
+  const { data: deviceReadiness } = useQueryGetDeviceReadiness({
+    enabled: IS_PRODUCTION_MODE && phase === "connecting",
+    refetchInterval: 2000,
+  });
   const [demoWrongDone, setDemoWrongDone] = useState(false);
 
   const startedAtRef = useRef(Date.now());
@@ -221,8 +228,14 @@ export default function FeedMascotPlayPage() {
   );
 
   function startConnecting(skipTutorial = false) {
+    pendingSkipTutorialRef.current = skipTutorial;
     setDeviceReady(false);
     setPhase("connecting");
+
+    if (IS_PRODUCTION_MODE) {
+      return;
+    }
+
     window.setTimeout(() => {
       setDeviceReady(true);
       window.setTimeout(() => {
@@ -237,6 +250,29 @@ export default function FeedMascotPlayPage() {
       }, 650);
     }, 900);
   }
+
+  useEffect(() => {
+    if (!IS_PRODUCTION_MODE || phase !== "connecting") return;
+    const controllerReady =
+      Boolean(deviceReadiness?.hardwareOnline) ||
+      deviceReadiness?.devices.some(
+        (d) => d.key === "GAME_1_2_BUTTONS" && d.status === "READY",
+      );
+    if (!controllerReady) return;
+
+    setDeviceReady(true);
+    const timer = window.setTimeout(() => {
+      if (pendingSkipTutorialRef.current) {
+        setCountdown(3);
+        setPhase("countdown");
+      } else {
+        setTutorialStep(0);
+        setReaction(null);
+        setPhase("tutorial");
+      }
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [phase, deviceReadiness]);
 
   function startCountdown() {
     stopVoiceover();

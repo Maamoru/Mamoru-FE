@@ -10,7 +10,10 @@ import type {
 } from "@/types";
 import { queryKeys } from "../queryKeys";
 
-export function useQueryGetDeviceReadiness() {
+export function useQueryGetDeviceReadiness(options?: {
+  enabled?: boolean;
+  refetchInterval?: number;
+}) {
   return useQuery({
     queryKey: queryKeys.deviceStatus,
     queryFn: async () => {
@@ -19,7 +22,8 @@ export function useQueryGetDeviceReadiness() {
       );
       return response.data.data;
     },
-    refetchInterval: 30_000,
+    enabled: options?.enabled ?? true,
+    refetchInterval: options?.refetchInterval ?? 30_000,
   });
 }
 

@@ -16,6 +16,7 @@ import {
   useQueryGetChildren,
   useQueryGetSettings,
 } from "@/api";
+import { IS_PRODUCTION_MODE } from "@/config";
 import {
   ballBlue,
   ballGreen,
@@ -556,6 +557,37 @@ export default function ColorTrainPlayPage() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isPlaying, handleDropBall, isPaused]);
+
+  if (IS_PRODUCTION_MODE) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F0F7FF] p-6 text-center">
+        <div className="w-full max-w-md rounded-[36px] border-4 border-sky-200 bg-white p-8 shadow-2xl">
+          <img
+            src={teajiGiraffeWatching}
+            alt="Gerbong Warna segera hadir"
+            className="mx-auto h-36 w-36 object-contain"
+          />
+          <span className="mt-2 inline-block rounded-full bg-purple-100 px-4 py-1 font-display text-xs font-bold text-mamoru-purple">
+            Mode Produksi · Menunggu Modul Fisik
+          </span>
+          <h1 className="mt-3 font-display text-2xl font-bold text-mamoru-ink">
+            Gerbong Warna Segera Hadir
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-slate-500">
+            Modul sensor bola fisik untuk permainan Gerbong Warna sedang dalam
+            tahap pengembangan. Saat ini gunakan Kedai Teaji atau Pesta Makan,
+            atau aktifkan mode demo untuk mencoba simulasi.
+          </p>
+          <Link
+            to="/dashboard"
+            className="btn-tactile mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-mamoru-sky px-6 py-3.5 font-display text-sm font-bold text-white shadow-[0_5px_0_#0284C7]"
+          >
+            Kembali ke Dashboard
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return <LoadingSpinner />;

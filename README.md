@@ -1,73 +1,124 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Maamoru/Mamoru-FE/main/src/assets/brand/logo-full.png" alt="Mamoru" width="200"></p>
+<p align="center">
+  <img src="src/assets/brand/logo-full.png" alt="Mamoru Logo" width="210" />
+</p>
 
-# Mamoru-FE
+<h1 align="center">Mamoru-FE — Frontend Web Application</h1>
 
-Web interface for Mamoru, presenting guided interactive play games (Teaji, Feed 3 Mascot, and Color Train) and caregiver activity insights for early childhood (ages 3–6).
+<p align="center">
+  Aplikasi web interaktif <strong>Mamoru</strong> untuk bermain fisik terpandu anak usia 3–6 tahun, lengkap dengan Dashboard Orang Tua, Peta Tumbuh Kembang 4 Pilar, Kunci PIN Orang Tua, dan 3 Permainan Layar Penuh.
+</p>
 
-[Live site](https://maamoru.my.id) · [Organization](https://github.com/Maamoru) · [Backend](https://github.com/Maamoru/Mamoru-BE) · [Game 1 & 2 IoT](https://github.com/Maamoru/Mamoru-Game-1-2) · [Game 3 IoT](https://github.com/Maamoru/Mamoru-Game-3)
+<p align="center">
+  <a href="https://maamoru.my.id">Live Demo (maamoru.my.id)</a> ·
+  <a href="https://github.com/Maamoru">Organisasi Maamoru</a> ·
+  <a href="https://github.com/Maamoru/Mamoru-BE">Backend</a> ·
+  <a href="https://github.com/Maamoru/Mamoru-Game-1-2">IoT Game 1 &amp; 2</a> ·
+  <a href="https://github.com/Maamoru/Mamoru-Game-3">IoT Game 3</a>
+</p>
 
-## What it includes
+---
 
-- **Landing page.** Responsive Mamoru landing page with Fredoka + Nunito typography, brand palette, mascot assets, and Framer Motion / GSAP animations.
-- **React Vite TypeScript base.** Standardized folder structure with `@/*` path alias, barrel exports, lazy-loaded routes, route-level SEO metadata, Axios client, and TanStack Query provider.
-- **Organized media assets.** 34 brand, mascot, food, and train assets structured under `src/assets/`.
+## Fitur Utama
 
-Current status: landing page is implemented and deployed at [maamoru.my.id](https://maamoru.my.id). Interactive game screens, live MQTT/API session flow, and caregiver dashboard are planned next.
+### 1. Halaman Publik & Autentikasi
+- **Landing Page Responsif:** Penjelasan konsep *guided physical play*, 4 pilar stimulasi, showcase permainan, FAQ, Tentang Kami, dan form Kontak.
+- **Autentikasi Aman:** Login & Registrasi berbasis **Better Auth** (Email/Password + Google OAuth) dengan *session cookie* lintas subdomain.
 
-## Stack
+### 2. Dashboard Ramah Anak & Kontrol Orang Tua
+- **Multi-Profil Anak:** Tambah & kelola beberapa profil anak dengan pilihan maskot (**Jerapah**, **Dino**, **Koala**).
+- **PIN Orang Tua 4 Digit:** Mengunci akses ke tab **Daftar Anak**, **Ganti Profil Anak**, **Tambah Anak**, **Settings**, dan **Logout** menggunakan modal PIN bergambar Maskot Koala Gembok.
+- **Batas Durasi Bermain Harian:** Pengaturan target waktu bermain harian (*screen time limit*) serta toggle terpisah untuk Efek Suara & Panduan Suara Anak.
+- **Peta Tumbuh Kembang & Catatan Observasi:** Visualisasi progres 4 pilar (**Motorik Halus**, **Atensi & Fokus**, **Kognisi Warna**, **Sinkronisasi**), daftar lencana, riwayat sesi bermain, dan catatan observasi orang tua.
+- **Leaderboard Bintang:** Peringkat mingguan, bulanan, dan sepanjang waktu untuk mengapresiasi konsistensi bermain harian anak.
 
-- React 19, Vite 7, TypeScript 5.9
-- React Router, Axios, TanStack Query
-- Tailwind CSS v4, Framer Motion, GSAP, Lucide React
-- Nginx (production container)
+### 3. Tiga Permainan Interaktif Layar Penuh
+- **Kedai Teaji (`PRESS`):** Menahan tombol warna untuk menuang minuman boba hingga tepat di garis target across 5 ronde (30 detik/ronde, 5 ekspresi maskot, suara tuang & narasi anak ElevenLabs).
+- **Pesta Makan (`SELECT`):** Memilih tombol warna makanan (**Daging**, **Air**, **Pisang**, **Daun**) untuk **Jerapah**, **Dino**, dan **Koala** across 3 ronde × 5 permintaan dengan 4 efek suara makan spesifik.
+- **Gerbong Warna (`MOVE`):** Memasukkan bola warna (Merah, Hijau, Biru) ke 5 gerbong kereta berjalan across 3 kereta dengan suara mesin idling & klakson kereta.
 
-## Local setup
+---
 
-```powershell
-npm install
-Copy-Item .env.example .env
-npm run dev
+## Mode Runtime (`VITE_APP_MODE`)
+
+Aplikasi dapat berpindah antara mode simulasi dan mode perangkat IoT nyata hanya dengan mengubah 1 environment variable:
+
+| `VITE_APP_MODE` | Perilaku |
+| --- | --- |
+| `demo` *(default)* | Mode evaluasi & demo online tanpa hardware. Koneksi perangkat otomatis siap, auto-demo aktif (bisa langsung diambil alih dengan klik/keyboard), dan ketiga game (**Kedai Teaji**, **Pesta Makan**, **Gerbong Warna**) dapat dimainkan penuh. |
+| `production` | Mode operasional dengan perangkat IoT nyata. **Kedai Teaji** & **Pesta Makan** memantau status perangkat fisik secara real-time (`GET /api/game/device-status`) dan menerima input tombol fisik ESP32 melalui SSE (`/api/game/events`). **Gerbong Warna** dikunci dengan status *Segera Hadir* hingga modul fisik Game 3 selesai dikembangkan. |
+
+---
+
+## Tech Stack
+
+- **Framework:** React 19 + TypeScript 5 + Vite 7
+- **Styling & Animasi:** Tailwind CSS v4 + Framer Motion
+- **State & Data Fetching:** TanStack Query v5 + Axios
+- **Routing:** React Router v7
+- **Audio:** ElevenLabs Indonesian Kids Voiceovers & Custom Game SFX (`/public/audio/*.mp3`)
+- **Hardware Real-Time Stream:** `EventSource` (Server-Sent Events) ke `Mamoru-BE`
+
+---
+
+## Struktur Direktori
+
+```text
+src/
+├── api/                 # TanStack Query hooks (auth, child, game, leaderboard, setting, contact)
+├── assets/              # Brand logo, maskot, ikon dashboard, aset 3 game
+├── components/          # Komponen umum & layout publik/auth
+├── config/              # api-client, react-query, routes, runtime (VITE_APP_MODE), seo
+├── constants/           # API endpoint constants
+├── hooks/game/          # useHardwareButtonEvents (SSE listener untuk ESP32)
+├── pages/
+│   ├── dashboard/       # DashboardPage, Sidebar, GamesScreen, ChildrenScreen, Leaderboard, Settings
+│   ├── play/            # TeajiPlayPage, FeedMascotPlayPage, ColorTrainPlayPage, GameSessionControls
+│   ├── home/            # Landing page sections
+│   └── ...              # about, faq, contact, login, register
+├── types/               # TypeScript interfaces
+└── utils/sound.ts       # Audio controller (SFX, looping pour/train idle, voiceover)
 ```
 
-Vite loads `VITE_*` variables from `.env`. Default local URL is `http://localhost:5173`.
+---
 
-## Configuration
+## Cara Menjalankan Secara Lokal
 
-| Variable | Purpose |
-| --- | --- |
-| `VITE_API_URL` | Base URL for `Mamoru-BE` requests, defaults to `http://localhost:4001` |
+### Prasyarat
+- **Node.js** `>= 20`
+- **Mamoru-BE** berjalan di `http://localhost:4001` (atau arahkan `VITE_API_URL` ke `https://api.maamoru.my.id`)
 
-## Verification
+### Langkah Instalasi
 
-```powershell
+```bash
+# 1. Clone repository
+git clone https://github.com/Maamoru/Mamoru-FE.git
+cd Mamoru-FE
+
+# 2. Install dependensi
+npm install
+
+# 3. Salin file environment
+cp .env.example .env
+```
+
+Isi `.env`:
+```env
+VITE_API_URL=http://localhost:4001
+VITE_APP_MODE=demo
+```
+*(Ubah `VITE_APP_MODE=production` jika ingin menghubungkan langsung dengan kontroler fisik ESP32 melalui MQTT → Backend SSE.)*
+
+```bash
+# 4. Jalankan development server
+npm run dev
+
+# 5. Lint & production build
 npm run lint
 npm run build
 ```
 
-These commands verify ESLint rules, TypeScript checks, and the production Vite bundle. Automated UI tests are not yet added.
+---
 
 ## Deployment
 
-Built with the root `Dockerfile` (multi-stage Node 24 build into `nginx:1.27-alpine` with `nginx.conf` SPA fallback) and deployed via Coolify to `https://maamoru.my.id`.
-
-## Project layout
-
-```text
-Mamoru-FE/
-├── Dockerfile
-├── nginx.conf
-├── index.html
-├── public/
-├── vite.config.ts
-└── src/
-    ├── App.tsx
-    ├── main.tsx
-    ├── api/
-    ├── assets/
-    ├── components/
-    ├── config/
-    ├── constants/
-    ├── lib/
-    ├── pages/
-    └── types/
-```
+Frontend di-deploy menggunakan **Coolify** (auto-deploy dari branch `main`) dan dapat diakses secara publik di **[https://maamoru.my.id](https://maamoru.my.id)**.
